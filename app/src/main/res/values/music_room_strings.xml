@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music Room: listen together with up to 2 friends over the internet (musicroom/MusicRoom.kt, server/music-room) -->
+<resources>
+    <string name="music_room_title">Music Room</string>
+    <string name="music_room_subtitle">Listen together with up to 2 friends, anywhere. Everyone hears the same song at the same moment, each on their own phone.</string>
+    <string name="music_room_create">Create a room</string>
+    <string name="music_room_create_desc">You get a 6-character code to share. You pick what plays.</string>
+    <string name="music_room_create_button">Create</string>
+    <string name="music_room_join">Join a room</string>
+    <string name="music_room_join_desc">Got a code from a friend? Type it here.</string>
+    <string name="music_room_join_hint">Room code</string>
+    <string name="music_room_join_button">Join</string>
+    <string name="music_room_connecting">Connecting…</string>
+    <string name="music_room_reconnecting">Connection lost, reconnecting…</string>
+    <string name="music_room_code_label">Room code</string>
+    <string name="music_room_copy">Copy</string>
+    <string name="music_room_share">Share</string>
+    <string name="music_room_copied">Room code copied</string>
+    <string name="music_room_share_text">Join my Tunova Music Room! Open Settings → Music Room and enter the code %1$s</string>
+    <string name="music_room_members">Listeners · %1$d/%2$d</string>
+    <string name="music_room_host">Host</string>
+    <string name="music_room_you">You</string>
+    <string name="music_room_empty_seat">Waiting for a friend…</string>
+    <string name="music_room_now_playing">Now playing</string>
+    <string name="music_room_nothing_playing">Nothing playing yet. The host picks the first song.</string>
+    <string name="music_room_nothing_playing_host">Play any song and everyone in the room hears it too.</string>
+    <string name="music_room_up_next">Up next</string>
+    <string name="music_room_added_by_line">%1$s · added by %2$s</string>
+    <string name="music_room_queue_empty">The queue is empty.</string>
+    <string name="music_room_queue_hint">Use \"Add to queue\" or \"Play next\" on any song to add it to the room.</string>
+    <string name="music_room_guests_control">Guests can control playback</string>
+    <string name="music_room_guests_control_desc">Let friends play, pause and skip for everyone</string>
+    <string name="music_room_detached">You\'re listening to something else, so you stopped following the room.</string>
+    <string name="music_room_rejoin">Back to the room</string>
+    <string name="music_room_leave">Leave room</string>
+    <string name="music_room_play">Play</string>
+    <string name="music_room_pause">Pause</string>
+    <string name="music_room_next">Next</string>
+    <string name="music_room_previous">Previous</string>
+    <string name="music_room_ok">OK</string>
+    <string name="music_room_not_set_up">Music Room isn\'t set up in this build. Add MUSIC_ROOM_URL to local.properties (see server/music-room/README.md).</string>
+    <string name="music_room_error_network">Couldn\'t reach the Music Room server. Check your connection and try again.</string>
+    <string name="music_room_error_not_found">No room with that code. Check it and try again.</string>
+    <string name="music_room_error_full">That room is full. A room fits 3 people.</string>
+    <string name="music_room_error_not_ready">That room isn\'t open yet. Ask your friend to open it first.</string>
+    <string name="music_room_error_bad_code">A room code has 6 letters and numbers.</string>
+    <string name="music_room_closed">The room was closed.</string>
+    <string name="music_room_added_by">%1$s added %2$s</string>
+    <string name="music_room_added_to_room">Added %1$s to the room</string>
+    <string name="music_room_added_many_to_room">Added %1$d songs to the room</string>
+    <string name="music_room_now_host">You\'re the host now</string>
+</resources>

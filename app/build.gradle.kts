@@ -1,3 +1,4 @@
+// Tunova app build. A forked app from Mochy Music by realidkroo: https://github.com/realidkroo/mochy-music (GPL-3.0)
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import com.android.build.api.dsl.ApplicationExtension
 import java.util.Properties
@@ -30,8 +31,8 @@ extensions.configure<ApplicationExtension> {
     ndkVersion = "27.0.12077973"
 
     defaultConfig {
-        // a new id since 10.0.0's own key, so it installs next to the old debug-key mochy and people can still back that one up
-        applicationId = "com.mochy.mochymusic"
+        // Tunova has its own app id, so it installs next to Mochy instead of replacing it
+        applicationId = "com.tunova.music"
         minSdk = 24
         targetSdk = 37
         versionCode = 82
@@ -136,6 +137,10 @@ extensions.configure<ApplicationExtension> {
         val oneDriveClientId = localProperties.getProperty("ONEDRIVE_CLIENT_ID") ?: System.getenv("ONEDRIVE_CLIENT_ID") ?: ""
         buildConfigField("String", "DROPBOX_APP_KEY", "\"$dropboxAppKey\"")
         buildConfigField("String", "ONEDRIVE_CLIENT_ID", "\"$oneDriveClientId\"")
+
+        // the music room relay (server/music-room, setup in its README); a blank one makes the music room page say it isn't set up
+        val musicRoomUrl = localProperties.getProperty("MUSIC_ROOM_URL") ?: System.getenv("MUSIC_ROOM_URL") ?: ""
+        buildConfigField("String", "MUSIC_ROOM_URL", "\"$musicRoomUrl\"")
 
 //add nightly build label support
         val isNightly = project.hasProperty("nightly") && project.property("nightly") == "true"

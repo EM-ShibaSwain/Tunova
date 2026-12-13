@@ -171,8 +171,8 @@ internal class ListenBrainzClient(
             put("track_name", track.track)
             track.album?.takeIf { it.isNotBlank() }?.let { put("release_name", it) }
             putJsonObject("additional_info") {
-                put("media_player", "Mochy")
-                put("submission_client", "Mochy")
+                put("media_player", "Tunova")
+                put("submission_client", "Tunova")
                 val durationMs = track.durationSeconds?.takeIf { it > 0 }?.toLong()?.times(1000L)
                 if (durationMs != null && durationMs <= MAX_DURATION_MS) {
                     put("duration_ms", durationMs)

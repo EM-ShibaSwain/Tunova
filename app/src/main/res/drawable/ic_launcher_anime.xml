@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the badge family (was the anime mascot): the monogram on a black disc, so it shows on any background colour -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="292"
+    android:viewportHeight="292">
+    <group
+        android:translateX="28.5"
+        android:translateY="28.5">
+        <path
+            android:pathData="M117.5 33.5a84 84 0 1 1 0 168a84 84 0 1 1 0 -168Z"
+            android:fillColor="#000000" />
+        <path
+            android:pathData="M71.5 70.5H163.5V94.5H130V165H105V94.5H71.5Z"
+            android:fillColor="#FFFFFF"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="19"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M84.4 117.1A42 42 0 0 0 84.4 168.9M150.6 117.1A42 42 0 0 1 150.6 168.9"
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="11"
+            android:strokeLineCap="round" />
+    </group>
+</vector>

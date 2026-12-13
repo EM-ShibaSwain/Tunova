@@ -543,6 +543,10 @@ fun NavGraphBuilder.navigationBuilder(
         com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationsScreen(navController = navController)
     }
 
+    settingsGridComposable(com.mochyy.mochymusic.ui.screens.room.MusicRoomRoute) {
+        com.mochyy.mochymusic.ui.screens.room.MusicRoomScreen(navController = navController)
+    }
+
 
 
     // one service's manage page, for every integration module

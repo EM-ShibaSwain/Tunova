@@ -1,0 +1,14 @@
+# Tunova Music Room relay (Cloudflare Workers + Durable Objects)
+# Deploy: npm install, npx wrangler login, npx wrangler deploy
+name = "tunova-music-room"
+main = "src/index.ts"
+compatibility_date = "2025-06-01"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+# sqlite-backed durable objects work on the Workers free plan
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]

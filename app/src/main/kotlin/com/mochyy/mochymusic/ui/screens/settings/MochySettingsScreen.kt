@@ -442,6 +442,14 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                                         onClick = { open(com.mochyy.mochymusic.ui.screens.devices.DeviceIntegrationRoute) }
                                     )
 
+                                    // listen together with up to 2 friends over the internet
+                                    CategoryBubble(
+                                        title = stringResource(R.string.music_room_title),
+                                        iconRes = R.drawable.group,
+                                        selected = selected == com.mochyy.mochymusic.ui.screens.room.MusicRoomRoute,
+                                        onClick = { open(com.mochyy.mochymusic.ui.screens.room.MusicRoomRoute) }
+                                    )
+
                                     CategoryBubble(
                                         title = stringResource(R.string.settings_modules_category),
                                         iconRes = R.drawable.library_add,

@@ -1,3 +1,9 @@
+# Tunova
+
+> **Tunova is based on Mochy Music by realidkroo** ([github.com/realidkroo/mochy-music](https://github.com/realidkroo/mochy-music)).
+> It keeps Mochy's GPL-3.0 license and credits, with a new name, app ID (`com.tunova.music`) and logo. See [CREDITS.md](CREDITS.md).
+> The rest of this README is Mochy's original text, kept as it was.
+
 <img width="1799" height="927" alt="Frame 420" src="https://github.com/user-attachments/assets/27c15815-ac02-4785-99b8-9dc9d7ffd4a2" />
 
 <div align="center">
@@ -244,6 +250,7 @@ Forks are welcome, that's what open source is for! Just two asks:
 
 ## These incredible project helped mochy a lot! check them out too :3
 
+- **Mochy Music** by [realidkroo](https://github.com/realidkroo) ([Repository](https://github.com/realidkroo/mochy-music)) -- Tunova is a fork of Mochy, the app this whole codebase comes from.
 - **ViviMusic** by [vivizzz007Z](https://github.com/vivizzz007Z) )[Their repo](https://github.com/vivizzz007/vivi-music)) -- For the base app. This app is a fork from this project.
 - **Metrolist** by [Mostafa Alagamy](https://github.com/mostafaalagamy) ([Repository](https://github.com/mostafaalagamy/Metrolist)) -- For the base framework.
 - **SimpMusic** by [maxrave-dev](https://github.com/maxrave-dev) ([Repository](https://github.com/maxrave-dev/SimpMusic)) -- For the lyrics API provider.

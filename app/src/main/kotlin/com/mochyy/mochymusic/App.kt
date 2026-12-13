@@ -1,4 +1,5 @@
 // App.kt
+// Tunova's application class. Built on top of Mochy (github.com/realidkroo/mochy-music), GPL-3.0.
 
 package com.mochyy.mochymusic
 

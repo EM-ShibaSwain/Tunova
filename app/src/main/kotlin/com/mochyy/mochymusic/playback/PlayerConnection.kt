@@ -662,6 +662,8 @@ class PlayerConnection(
 
     fun playNext(items: List<MediaItem>) {
         if (remote?.takeNext(items) == true) return
+        // a guest in a music room plays it next for the whole room instead
+        if (com.mochyy.mochymusic.musicroom.MusicRoom.offerToRoom(items, next = true)) return
         try {
             service.playNext(items)
         } catch (e: Exception) {
@@ -674,6 +676,8 @@ class PlayerConnection(
 
     fun addToQueue(items: List<MediaItem>) {
         if (remote?.takeQueueEnd(items) == true) return
+        // a guest in a music room adds it to the room's shared queue instead
+        if (com.mochyy.mochymusic.musicroom.MusicRoom.offerToRoom(items, next = false)) return
         try {
             service.addToQueue(items)
         } catch (e: Exception) {

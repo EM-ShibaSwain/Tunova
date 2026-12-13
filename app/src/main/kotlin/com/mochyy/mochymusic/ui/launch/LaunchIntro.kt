@@ -144,8 +144,8 @@ private val SplashIconSize = 288.dp
 private const val SplashViewport = 235f
 private const val SplashMaskRadius = 96f / 288f * SplashViewport
 
-// ic_splash_mark and ic_mochy_mark are the same shapes; the splash one sits 58,48 further in
-private val MarkOffset = Offset(58f, 48f)
+// ic_splash_mark and ic_mochy_mark are the same shapes; the splash one sits 53.5,48 further in
+private val MarkOffset = Offset(53.5f, 48f)
 private const val MarkViewportWidth = 128f
 private const val MarkViewportHeight = 139f
 
@@ -433,29 +433,27 @@ private fun Density.placementAt(state: LaunchIntroState, size: IntSize): MarkPla
 
 /** the two marks, in the splash drawable's units, ready to draw at any scale */
 private class LaunchMarkArt {
-    private val triangle = path(
-        "M163.5 96.3493C180.167 105.972 180.167 130.028 163.5 139.651L108 171.694C91.3333 181.316 " +
-            "70.5 169.288 70.5 150.043V85.9569C70.5 66.7119 91.3333 54.6838 108 64.3063L163.5 96.3493Z"
-    )
-    // the face: the little chevron and the smile under it
-    private val face = path("M97 112L108.5 98L120 112M110.325 125C111.871 133.439 121.868 148.704 142.944 149.92")
+    // the Tunova monogram's T (still called triangle, from the old mark, so the drawing code below stays the same)
+    private val triangle = path("M71.5 70.5H163.5V94.5H130V165H105V94.5H71.5Z")
+    // the sound waves either side of the stem (still called face, from the old mark)
+    private val face = path("M84.4 117.1A42 42 0 0 0 84.4 168.9M150.6 117.1A42 42 0 0 1 150.6 168.9")
     private val mask = Path().apply { addCircle(Pivot.x, Pivot.y, SplashMaskRadius, Path.Direction.CW) }
 
-    // ic_splash_mark: a white shape with a dark outline and a dark face
+    // ic_splash_mark: the monogram all in white, so the waves show on the black splash too
     private val fill = paint(android.graphics.Color.WHITE) { style = Paint.Style.FILL }
-    private val darkOutline = paint(0xFF212121.toInt()) {
+    private val darkOutline = paint(android.graphics.Color.WHITE) {
         style = Paint.Style.STROKE
         strokeWidth = 19f
         strokeJoin = Paint.Join.ROUND
     }
-    private val darkFace = paint(0xFF212121.toInt()) {
+    private val darkFace = paint(android.graphics.Color.WHITE) {
         style = Paint.Style.STROKE
         strokeWidth = 11f
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
     }
 
-    // ic_mochy_mark: the same outline and face, white, nothing filled
+    // ic_mochy_mark: the same solid white monogram, so the morph into home's logo is seamless
     private val lightOutline = paint(android.graphics.Color.WHITE) {
         style = Paint.Style.STROKE
         strokeWidth = 19f
@@ -481,6 +479,7 @@ private class LaunchMarkArt {
         }
         if (outlineAlpha > 0.002f) {
             canvas.saveLayerAlpha(ArtBounds, (outlineAlpha * 255f).toInt())
+            canvas.drawPath(triangle, fill)
             canvas.drawPath(triangle, lightOutline)
             canvas.drawPath(face, lightFace)
             canvas.restore()

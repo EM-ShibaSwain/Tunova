@@ -23,12 +23,12 @@ import java.io.File
 import java.io.OutputStream
 import java.util.concurrent.ConcurrentHashMap
 
-// copies a song file from a paired computer onto this phone as a real file in Music/Mochy, then adds it to the library like any song file here
+// copies a song file from a paired computer onto this phone as a real file in Music/Tunova, then adds it to the library like any song file here
 object ComputerCopy {
     // a few megabytes at a time, so a long flac carries on from the same byte when the wi-fi blinks instead of starting over
     private const val PieceBytes = 8L * 1024 * 1024
     private const val Tries = 6
-    private const val Folder = "Mochy"
+    private const val Folder = "Tunova"
 
     // copies outlive the sheet that started them, a long flac takes a while
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)

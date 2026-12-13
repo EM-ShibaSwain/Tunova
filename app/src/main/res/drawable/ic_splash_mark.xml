@@ -1,28 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- the splash icon, icon new - transparent 9.svg as it is; LaunchIntro.kt draws the same shapes to morph it into home's logo -->
+<!-- the splash icon; LaunchIntro.kt draws the same shapes to morph it into home's logo -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="235dp"
     android:height="235dp"
     android:viewportWidth="235"
     android:viewportHeight="235">
-    <path
-        android:pathData="M163.5 96.3493C180.167 105.972 180.167 130.028 163.5 139.651L108 171.694C91.3333 181.316 70.5 169.288 70.5 150.043V85.9569C70.5 66.7119 91.3333 54.6838 108 64.3063L163.5 96.3493Z"
-        android:fillColor="#FFFFFF"
-        android:strokeColor="#212121"
-        android:strokeWidth="19"
-        android:strokeLineJoin="round" />
-    <path
-        android:pathData="M97 112L108.5 98L120 112"
-        android:fillColor="#00000000"
-        android:strokeColor="#212121"
-        android:strokeWidth="11"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <path
-        android:pathData="M110.325 125C111.871 133.439 121.868 148.704 142.944 149.92"
-        android:fillColor="#00000000"
-        android:strokeColor="#212121"
-        android:strokeWidth="11"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+    <group
+        android:translateX="0"
+        android:translateY="0">
+        <path
+            android:pathData="M71.5 70.5H163.5V94.5H130V165H105V94.5H71.5Z"
+            android:fillColor="#FFFFFF"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="19"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M84.4 117.1A42 42 0 0 0 84.4 168.9M150.6 117.1A42 42 0 0 1 150.6 168.9"
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="11"
+            android:strokeLineCap="round" />
+    </group>
 </vector>

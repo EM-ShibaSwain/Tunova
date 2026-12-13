@@ -295,6 +295,21 @@ internal fun SettingsGridContent(
                 artwork = { DeviceIntegrationCardArtwork() },
             )
 
+            // listen together with up to 2 friends over the internet
+            SettingsGridCard(
+                title = stringResource(R.string.music_room_title),
+                iconRes = R.drawable.group,
+                selected = selected == com.mochyy.mochymusic.ui.screens.room.MusicRoomRoute,
+                transformKey = if (enableExpandTransform) {
+                    settingsCardTransformKey(com.mochyy.mochymusic.ui.screens.room.MusicRoomRoute)
+                } else {
+                    null
+                },
+                onClick = { openFromGridCard(com.mochyy.mochymusic.ui.screens.room.MusicRoomRoute) },
+                modifier = Modifier.fillMaxWidth(),
+                artwork = { MusicRoomCardArtwork() },
+            )
+
             if (ModuleFeed.FeedUrl.isNotBlank()) {
                 SettingsGridCard(
                     title = stringResource(R.string.settings_module_store),
@@ -970,6 +985,47 @@ private fun BoxScope.DeviceIntegrationCardArtwork() {
                         style = borderStroke,
                     )
                     drawRoundRect(color = frontFill, topLeft = frontTopLeft, size = frontSize, cornerRadius = radius)
+                }
+            },
+    )
+}
+
+// three seats of a music room, the last one still free, with the sound waves they share
+@Composable
+private fun BoxScope.MusicRoomCardArtwork() {
+    Box(
+        modifier = Modifier
+            .matchParentSize()
+            .drawWithCache {
+                val seatFills = listOf(Color(0xFF4A4A50), Color(0xFF3D3D42), Color(0xFF1E1E21))
+                val seatBorder = Color(0xFF39393E)
+                val w = size.width
+                val h = size.height
+                val r = h * 0.26f
+                val cy = h * 0.52f
+                val centers = listOf(w * 0.62f, w * 0.62f + r * 1.25f, w * 0.62f + r * 2.5f)
+                val wave = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round)
+                val border = Stroke(width = 1.6.dp.toPx())
+                onDrawBehind {
+                    // drawn back to front so each seat overlaps the one after it
+                    for (i in centers.indices.reversed()) {
+                        drawCircle(color = seatFills[i], radius = r, center = Offset(centers[i], cy))
+                        drawCircle(color = seatBorder, radius = r, center = Offset(centers[i], cy), style = border)
+                    }
+                    // two "(" waves just left of the first seat
+                    val waveCenterX = centers.first() - r * 0.8f
+                    for (k in 0..1) {
+                        val wr = r * (0.55f + 0.45f * k)
+                        drawArc(
+                            color = seatBorder,
+                            startAngle = 140f,
+                            sweepAngle = 80f,
+                            useCenter = false,
+                            topLeft = Offset(waveCenterX - wr, cy - wr),
+                            size = Size(wr * 2f, wr * 2f),
+                            style = wave,
+                        )
+                    }
                 }
             },
     )
