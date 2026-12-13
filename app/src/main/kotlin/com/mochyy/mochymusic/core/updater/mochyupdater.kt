@@ -639,6 +639,11 @@ suspend fun checkForUpdate(
     onSuccess: (tag: String, isAvailable: Boolean, changelog: List<ChangelogSection>, size: String, date: String, description: String?, imageUrl: String?, apkUrl: String?) -> Unit,
     onError: () -> Unit,
 ) {
+    // updater off (see UpdatesEnabled in GithubUpdates.kt): never ask mochy's releases
+    if (!UpdatesEnabled) {
+        withContext(Dispatchers.Main) { onError() }
+        return
+    }
     withContext(Dispatchers.IO) {
         try {
             val url = URL("https://api.github.com/repos/realidkroo/Mochy-Music/releases")

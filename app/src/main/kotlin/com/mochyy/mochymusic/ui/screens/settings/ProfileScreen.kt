@@ -20,7 +20,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -136,14 +135,12 @@ import com.mochyy.mochymusic.constants.ProfileCardNumberKey
 import com.mochyy.mochymusic.constants.ProfileJoinedEpochDayKey
 import com.mochyy.mochymusic.constants.ProfilePicUriKey
 import com.mochyy.mochymusic.constants.UsernameKey
-import com.mochyy.mochymusic.modules.browser.ModuleFeed
 import com.mochyy.mochymusic.ui.component.BlurDirection
 import com.mochyy.mochymusic.ui.component.GlassState
 import com.mochyy.mochymusic.ui.component.HomeContentInset
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.ProgressiveGlassBackground
 import com.mochyy.mochymusic.ui.component.glassRoot
-import com.mochyy.mochymusic.ui.screens.donate.showSupportSheet
 import com.mochyy.mochymusic.ui.screens.profile.ProfileMorphHost
 import com.mochyy.mochymusic.ui.screens.profile.rememberProfileMorphState
 import com.mochyy.mochymusic.ui.screens.profiles.CardLook
@@ -171,12 +168,7 @@ import com.mochyy.mochymusic.ui.screens.recap.recapBarcodeCaption
 import com.mochyy.mochymusic.ui.screens.recap.recapBarcodePayload
 import com.mochyy.mochymusic.ui.screens.recap.recapDots
 import com.mochyy.mochymusic.ui.screens.recap.rememberRecapTime
-import com.mochyy.mochymusic.core.updater.DiscordUrl
-import com.mochyy.mochymusic.ui.screens.settings.devspace.DevAvatar
-import com.mochyy.mochymusic.ui.screens.settings.devspace.DevPeople
 import com.mochyy.mochymusic.ui.screens.settings.devspace.DevPlaygroundRoute
-import com.mochyy.mochymusic.ui.screens.settings.devspace.openDevUrl
-import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.IdCardAspect
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProfileIdCard
 import com.mochyy.mochymusic.ui.screens.update.rememberUpdateState
@@ -900,16 +892,6 @@ fun ProfileScreen(navController: NavController) {
                                 modifier = Modifier.weight(1f),
                             )
                         }
-                        Spacer(Modifier.height(12.dp))
-                        MascotBannerCard(
-                            mascotRes = R.drawable.mochy_box,
-                            title = stringResource(R.string.profile_module_store),
-                            onClick = {
-                                navController.navigate(
-                                    if (ModuleFeed.FeedUrl.isNotBlank()) ModuleBrowserRoute else "modules",
-                                )
-                            },
-                        )
 
                         Spacer(Modifier.height(26.dp))
                         SectionHeading(stringResource(R.string.profile_section_mochy_stuff))
@@ -918,24 +900,12 @@ fun ProfileScreen(navController: NavController) {
                             onCardClick = { zoomOutState.showUpdateSheet(updateState, onOpenDevSpace = openDevSpace) },
                         )
                         Spacer(Modifier.height(12.dp))
-                        MascotBannerCard(
-                            mascotRes = R.drawable.mochy_discord,
-                            eyebrow = stringResource(R.string.profile_join_bar_eyebrow),
-                            title = stringResource(R.string.profile_join_bar_title),
-                            contentDescription = stringResource(R.string.profile_discord_cd),
-                            onClick = { context.openDevUrl(DiscordUrl) },
-                        )
-                        Spacer(Modifier.height(12.dp))
                         DeveloperCard(onClick = { zoomOutState.showAboutSheet(onOpenDevSpace = openDevSpace) })
                         Spacer(Modifier.height(12.dp))
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            SupportTile(
-                                onClick = { zoomOutState.showSupportSheet() },
-                                modifier = Modifier.weight(1f),
-                            )
                             PlaygroundTile(
                                 onClick = { navController.navigate(DevPlaygroundRoute) },
                                 modifier = Modifier.weight(1f),
@@ -998,7 +968,7 @@ fun ProfileScreen(navController: NavController) {
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_mochy_mark),
-                        contentDescription = "Mochy",
+                        contentDescription = "Tunova",
                         tint = Color.White,
                         modifier = Modifier
                             .size(width = 31.dp, height = 34.dp)
@@ -1234,70 +1204,6 @@ private fun ActionTile(
     }
 }
 
-@Composable
-private fun MascotBannerCard(
-    mascotRes: Int,
-    title: String,
-    onClick: () -> Unit,
-    eyebrow: String? = null,
-    contentDescription: String? = null,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(94.dp)
-            .tactilePressScale(interaction)
-            .clip(RoundedCornerShape(CardCornerDp))
-            .background(PageCard)
-            .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-            .padding(start = 16.dp, end = 20.dp),
-    ) {
-        Image(
-            painter = rememberResourcePainter(mascotRes),
-            contentDescription = contentDescription,
-            contentScale = ContentScale.Fit,
-            modifier = Modifier
-                .align(Alignment.Bottom)
-                .padding(top = 8.dp)
-                .fillMaxHeight()
-                .width(86.dp),
-        )
-        Spacer(Modifier.width(14.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            if (eyebrow != null) {
-                Text(
-                    text = eyebrow,
-                    style = TextStyle(
-                        fontFamily = InterFontFamily,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 12.sp,
-                        letterSpacing = (-0.2).sp,
-                        color = Color(0xFF8E8E8E),
-                    ),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Spacer(Modifier.height(2.dp))
-            }
-            Text(
-                text = title,
-                style = TextStyle(
-                    fontFamily = InterFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 22.sp,
-                    lineHeight = 25.sp,
-                    letterSpacing = (-0.6).sp,
-                    color = Color.White,
-                ),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
 private data class VersionDisplay(
     val major: String,
     val headline: String,
@@ -1477,12 +1383,6 @@ private fun UpdatePill(onClick: () -> Unit) {
 @Composable
 private fun DeveloperCard(onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val spreadState = animateFloatAsState(
-        targetValue = if (pressed) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.55f, stiffness = 420f),
-        label = "devCardSpread",
-    )
     val face = 30.dp
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -1494,18 +1394,12 @@ private fun DeveloperCard(onClick: () -> Unit) {
             .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 16.dp),
     ) {
-        // room for every face at rest, 42% of a face apart; pressed they fan out smoothly
-        Box(Modifier.size(width = face + face * 0.42f * (DevPeople.size - 1), height = face)) {
-            DevPeople.forEachIndexed { i, person ->
-                DevAvatar(
-                    person,
-                    Modifier
-                        .size(face)
-                        .graphicsLayer { translationX = i * face.toPx() * (0.42f + 0.32f * spreadState.value) }
-                        .border(1.5.dp, PageCard, CircleShape),
-                )
-            }
-        }
+        // the black tunova badge, the same one the about sheet shows next to the developer's name
+        Image(
+            painter = painterResource(R.drawable.ic_launcher_anime),
+            contentDescription = null,
+            modifier = Modifier.size(face).clip(CircleShape),
+        )
         Spacer(Modifier.width(14.dp))
         Text(
             text = stringResource(R.string.profile_app_info_contributors),
@@ -1519,49 +1413,6 @@ private fun DeveloperCard(onClick: () -> Unit) {
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-@Composable
-private fun SupportTile(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    Box(
-        modifier = modifier
-            .height(112.dp)
-            .tactilePressScale(interaction)
-            .clip(RoundedCornerShape(CardCornerDp))
-            .background(PageCard)
-            .drawWithCache {
-                val star = buildRoundedStarPath(
-                    center = Offset(size.width * 0.94f, size.height * 0.50f),
-                    outerRadius = size.height * 0.62f,
-                    innerRadius = size.height * 0.30f,
-                    rotationDeg = 12f,
-                )
-                onDrawBehind {
-                    drawPath(star, color = Color(0xFF3A3522))
-                }
-            }
-            .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 16.dp),
-    ) {
-        Text(
-            text = stringResource(R.string.profile_support_project),
-            style = TextStyle(
-                fontFamily = InterFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                lineHeight = 19.sp,
-                letterSpacing = (-0.3).sp,
-                color = Color(0xFFEAEAEA),
-            ),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.align(Alignment.BottomStart),
         )
     }
 }
@@ -1608,24 +1459,6 @@ private fun PlaygroundTile(
             modifier = Modifier.align(Alignment.BottomStart),
         )
     }
-}
-
-private fun buildRoundedStarPath(
-    center: Offset,
-    outerRadius: Float,
-    innerRadius: Float,
-    points: Int = 5,
-    rotationDeg: Float = 0f,
-    cornerRatio: Float = 0.26f,
-): Path {
-    val total = points * 2
-    val baseRad = rotationDeg * (PI / 180.0)
-    val verts = Array(total) { i ->
-        val r = if (i % 2 == 0) outerRadius else innerRadius
-        val angle = baseRad - PI / 2.0 + i * (PI / points)
-        Offset(center.x + (cos(angle) * r).toFloat(), center.y + (sin(angle) * r).toFloat())
-    }
-    return buildRoundedVertexPath(verts, cornerRatio)
 }
 
 private fun buildRoundedPolygonPath(

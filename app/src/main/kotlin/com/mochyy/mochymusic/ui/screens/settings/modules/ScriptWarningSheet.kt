@@ -22,12 +22,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -40,7 +38,6 @@ import com.mochyy.mochymusic.ui.component.SheetPillButton
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.screens.search.SearchColors
-import com.mochyy.mochymusic.ui.screens.settings.devspace.openDevUrl
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
@@ -54,7 +51,6 @@ private val BlockFill = Color(0x26FF453A)
 private val SafeAccent = Color(0xFF4CD964)
 private val SafeFill = Color(0x1F30D158)
 private val WarningCardShape by squarable { RoundedCornerShape(20.dp) }
-private const val MochyDevUrl = "https://mochy.dev"
 
 // pops up before running or adding a script / code module so nobody installs sketchy stuff blind
 internal fun PopupSheetState.showScriptWarningSheet(
@@ -215,7 +211,6 @@ internal fun BlockedModuleContent(
     showHelp: Boolean = true,
     onGoBack: () -> Unit,
 ) {
-    val context = LocalContext.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -253,7 +248,7 @@ internal fun BlockedModuleContent(
             )
         }
 
-        if (showHelp) BlockedHelp(creator, onOpenDevUrl = { context.openDevUrl(MochyDevUrl) })
+        if (showHelp) BlockedHelp(creator)
 
         Spacer(Modifier.height(32.dp))
         ModuleGoBackButton(onClick = onGoBack)
@@ -262,7 +257,7 @@ internal fun BlockedModuleContent(
 
 // what a person or the module's maker can do about a block
 @Composable
-private fun BlockedHelp(creator: String?, onOpenDevUrl: () -> Unit) {
+private fun BlockedHelp(creator: String?) {
     Column {
         Spacer(Modifier.height(24.dp))
         Text(
@@ -309,18 +304,6 @@ private fun BlockedHelp(creator: String?, onOpenDevUrl: () -> Unit) {
             fontFamily = InterFontFamily,
             fontSize = 14.sp,
             lineHeight = 20.sp,
-        )
-        Text(
-            text = stringResource(R.string.modules_blocked_dev_url),
-            color = Color.White.copy(alpha = 0.9f),
-            fontFamily = InterFontFamily,
-            fontSize = 14.sp,
-            textDecoration = TextDecoration.Underline,
-            modifier = Modifier
-                .padding(top = 2.dp)
-                .clip(RoundedCornerShape(6.dp))
-                .clickable(onClick = onOpenDevUrl)
-                .padding(vertical = 2.dp),
         )
     }
 }

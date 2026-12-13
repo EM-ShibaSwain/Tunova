@@ -12,16 +12,24 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 
+// the in-app updater is switched off: GithubOwner and GithubRepo still point at mochy's releases, which aren't tunova's.
+// false makes every update check find no release, so nothing is fetched from github and no update is ever offered.
+// to turn it back on, point GithubOwner and GithubRepo at tunova's own repo (and the urls in mochyupdater.kt), then set this to true
+const val UpdatesEnabled = false
+
 const val GithubOwner = "realidkroo"
 const val GithubRepo = "Mochy-Music"
 
 const val GithubProfileUrl = "https://github.com/$GithubOwner"
 const val GithubRepoUrl = "https://github.com/$GithubOwner/$GithubRepo"
-const val InstagramUrl = "https://www.instagram.com/furfurrfoxx/"
-// Threads names follow the Instagram one
-const val ThreadsUrl = "https://www.threads.net/@furfurrfoxx"
-// dev spaces hides the discord row while this is blank
-const val DiscordUrl = "https://discord.gg/NTmqVphbRY"
+// blank: tunova has no discord server, and every place that links one hides or skips it while this is empty
+const val DiscordUrl = ""
+
+// tunova's developer, shown on the about sheet and used by the discord status button
+const val DeveloperName = "Shiba Prasad"
+const val DeveloperGithubUser = "theshibaprasad"
+const val DeveloperGithubUrl = "https://github.com/$DeveloperGithubUser"
+const val DeveloperLinkedInUrl = "https://www.linkedin.com/in/theshibaprasad/"
 
 private const val ReleasesApi =
     "https://api.github.com/repos/$GithubOwner/$GithubRepo/releases?per_page=20"
@@ -101,6 +109,8 @@ private val updateScope = kotlinx.coroutines.CoroutineScope(
 
 /** Every published release, asked for once and shared for [CacheTtlMillis] unless [force]d. */
 private suspend fun getReleases(force: Boolean): Result<List<ParsedRelease>> {
+    // updater off: no releases at all, so the app always reads as up to date and never asks github
+    if (!UpdatesEnabled) return Result.success(emptyList())
     val deferred = synchronized(cacheLock) {
         if (!force) {
             val cached = cachedResult

@@ -57,9 +57,12 @@ enum class PresenceImage(val label: String, val forLargeImage: Boolean) {
     /** spotify canvas or the apple music animated cover, CanvasGif makes a GIF of its video */
     val isCanvas: Boolean get() = this == SPOTIFY_CANVAS || this == APPLE_COVER || this == CANVAS_OR_APPLE
 
+    /** the playback status badge and the app logo were pictures on mochy's github, so tunova doesn't offer them; one saved earlier just shows no picture */
+    val isAvailable: Boolean get() = this != PLAYBACK_STATUS && this != APP_LOGO
+
     companion object {
-        val ForLarge = entries.filter { it.forLargeImage }
-        val ForSmall = entries
+        val ForLarge = entries.filter { it.forLargeImage && it.isAvailable }
+        val ForSmall = entries.filter { it.isAvailable }
     }
 }
 
@@ -69,7 +72,7 @@ enum class PresenceButtonTarget(val label: String, @DrawableRes val icon: Int) {
     SPOTIFY("Spotify", R.drawable.provider_spotify),
     APPLE_MUSIC("Apple Music", R.drawable.provider_apple_music),
     TIDAL("Tidal", R.drawable.provider_tidal),
-    MOCHY("Mochy on GitHub", R.drawable.github),
+    MOCHY("Shiba Prasad on GitHub", R.drawable.github),
 }
 
 data class PresenceButton(val text: String, val target: PresenceButtonTarget)
@@ -85,9 +88,9 @@ data class PresenceSettings(
     val largeText: String = "",
     val smallText: String = "{quality}",
     val largeImage: PresenceImage = PresenceImage.ARTWORK,
-    val smallImage: PresenceImage = PresenceImage.PLAYBACK_STATUS,
+    val smallImage: PresenceImage = PresenceImage.OFF,
     val button1: PresenceButton = PresenceButton("See on YouTube Music", PresenceButtonTarget.YOUTUBE_MUSIC),
-    val button2: PresenceButton = PresenceButton("Open Mochy", PresenceButtonTarget.MOCHY),
+    val button2: PresenceButton = PresenceButton("Made by Shiba Prasad", PresenceButtonTarget.MOCHY),
     /** how long one full turn of the rotating artwork takes */
     val spinSeconds: Int = DefaultSpinSeconds,
     /** frames per second of the rotating artwork's GIF, one of [SpinFpsSteps] */

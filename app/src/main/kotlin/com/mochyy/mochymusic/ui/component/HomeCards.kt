@@ -68,6 +68,12 @@ private val HomeLabelStyleCache = subheadingTextStyle(
 )
 val HomeLabelStyle: TextStyle get() = HomeLabelStyleCache.current()
 
+// section titles like "recently played >": apple music style, a size up from the card labels and in full white, the grey chevron after it
+private val HomeSectionTitleStyleCache = headingTextStyle(
+    TextStyle(fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 24.sp, letterSpacing = HomeTracking),
+)
+private val HomeSectionTitleStyle: TextStyle get() = HomeSectionTitleStyleCache.current()
+
 private val HomeTitleStyleCache = headingTextStyle(
     TextStyle(fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 28.sp, letterSpacing = HomeTracking),
 )
@@ -88,7 +94,7 @@ private val HomeRankStyleCache = headingTextStyle(
 )
 private val HomeRankStyle: TextStyle get() = HomeRankStyleCache.current()
 
-private val SectionLabelColor = Color.White.copy(alpha = 0.69f)
+private val SectionLabelColor = Color.White
 private val HomeRowShape by squarable { RoundedCornerShape(14.dp) }
 val HomeRowHeight = 54.dp
 
@@ -163,7 +169,7 @@ fun HomeSectionTitle(
             }
             Text(
                 text = title,
-                style = HomeLabelStyle,
+                style = HomeSectionTitleStyle,
                 color = SectionLabelColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

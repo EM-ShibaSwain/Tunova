@@ -57,7 +57,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -73,7 +72,6 @@ import com.mochyy.mochymusic.ui.component.TopToaster
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.screens.search.SearchColors
-import com.mochyy.mochymusic.ui.screens.settings.devspace.openDevUrl
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
@@ -82,7 +80,6 @@ import com.mochyy.mochymusic.viewmodels.ModulesViewModel
 import kotlinx.coroutines.launch
 
 internal val ProblemColor = Color(0xFFFF8A80)
-private const val ModulesTroubleUrl = "https://mochy.fun/wiki/#modules-trouble"
 
 // android file pickers have no mime type for custom .mochypck files, so accept all files and check magic bytes on open
 internal val ZipTypes = arrayOf("*/*")
@@ -640,7 +637,6 @@ private fun AddModuleByLinkStep(
     onCheck: () -> Unit,
     onGoBack: () -> Unit,
 ) {
-    val context = LocalContext.current
     val linkCount = linksIn(link).size
     Column(
         modifier = Modifier
@@ -736,18 +732,6 @@ private fun AddModuleByLinkStep(
                     lineHeight = 18.sp,
                 )
             }
-            Text(
-                text = stringResource(R.string.modules_rule_5),
-                color = Color.White.copy(alpha = 0.88f),
-                fontFamily = InterFontFamily,
-                fontSize = 13.sp,
-                lineHeight = 18.sp,
-                textDecoration = TextDecoration.Underline,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .clickable { context.openDevUrl(ModulesTroubleUrl) }
-                    .padding(vertical = 2.dp),
-            )
         }
 
         Spacer(Modifier.height(16.dp))

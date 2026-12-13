@@ -4,7 +4,6 @@ package com.mochyy.mochymusic.ui.screens.update
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -58,12 +56,15 @@ import com.mochyy.mochymusic.BuildConfig
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.core.updater.GithubOwner
 import com.mochyy.mochymusic.core.updater.GithubRepo
+import com.mochyy.mochymusic.core.updater.DeveloperGithubUrl
+import com.mochyy.mochymusic.core.updater.DeveloperGithubUser
+import com.mochyy.mochymusic.core.updater.DeveloperLinkedInUrl
+import com.mochyy.mochymusic.core.updater.DeveloperName
 import com.mochyy.mochymusic.core.updater.GithubRepoUrl
 import com.mochyy.mochymusic.ui.component.PopupSheetState
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.component.pressBounce
 import com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
-import com.mochyy.mochymusic.ui.screens.donate.showSupportSheet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -444,10 +445,10 @@ fun PopupSheetState.showAboutSheet(onOpenDevSpace: (Int) -> Unit = {}) {
     }
 }
 
-private fun PopupSheetState.showCreditsSheet() {
+private fun PopupSheetState.showCreditsSheet(onOpenDevSpace: (Int) -> Unit) {
     val popup = this
     show(buttonBar = { SheetPrimaryButton(text = stringResource(R.string.done), onClick = popup::dismiss) }) {
-        CreditsSheetContent()
+        CreditsSheetContent(onOpenDevSpace = onOpenDevSpace)
     }
 }
 
@@ -479,12 +480,6 @@ private fun ColumnScope.AboutSheetContent(
     val installed = shortVersion(BuildConfig.VERSION_NAME)
     val scrollState = rememberScrollState()
     val ringScrollRangePx = with(LocalDensity.current) { 180.dp.toPx() }
-    var contributors by remember { mutableStateOf(cachedContributors ?: FallbackContributors) }
-
-    LaunchedEffect(Unit) {
-        contributors = fetchContributors()
-    }
-
     // the page starts under the sheet's handle now, so the ring and the first row sit that much lower
     val room = sheetHandleRoom()
     Box(Modifier.fillMaxWidth()) {
@@ -579,17 +574,17 @@ private fun ColumnScope.AboutSheetContent(
             Spacer(Modifier.height(8.dp))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 AboutPillRow(
-                    text = stringResource(R.string.about_support_me),
-                    onClick = { popup.showSupportSheet() },
+                    text = stringResource(R.string.about_github),
+                    onClick = { context.openUrl(DeveloperGithubUrl) },
                 )
                 AboutPillRow(
-                    text = stringResource(R.string.about_github),
-                    onClick = { context.openUrl(GithubRepoUrl) },
+                    text = stringResource(R.string.about_linkedin),
+                    onClick = { context.openUrl(DeveloperLinkedInUrl) },
                 )
             }
 
             Spacer(Modifier.height(18.dp))
-            SectionHeader(stringResource(R.string.about_meet_lead_dev))
+            SectionHeader(stringResource(R.string.about_developer))
             Spacer(Modifier.height(8.dp))
             Column(
                 modifier =
@@ -599,44 +594,24 @@ private fun ColumnScope.AboutSheetContent(
                         .background(MenuRowSurface)
                         .padding(vertical = 6.dp),
             ) {
-                LeadDevs.forEach { dev ->
-                    PersonRow(
-                        name = dev.name,
-                        subtitle = null,
-                        avatarUrl = githubAvatarUrl(dev.githubUser),
-                        fallbackRes = dev.fallbackAvatar,
-                        showArrow = true,
-                        onClick = { onOpenDevSpace(dev.devSpaceIndex) },
-                    )
-                }
+                // the github photo, with the black tunova badge while it loads or when offline
+                PersonRow(
+                    name = DeveloperName,
+                    subtitle = stringResource(R.string.about_developer_role),
+                    avatarUrl = githubAvatarUrl(DeveloperGithubUser),
+                    fallbackRes = R.drawable.ic_launcher_anime,
+                    showArrow = true,
+                    onClick = { context.openUrl(DeveloperGithubUrl) },
+                )
             }
 
             Spacer(Modifier.height(18.dp))
-            SectionHeader(stringResource(R.string.about_we_wont_exist))
+            SectionHeader(stringResource(R.string.about_credits))
             Spacer(Modifier.height(8.dp))
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(MenuRowSurface)
-                        .padding(vertical = 6.dp),
-            ) {
-                BaseCredits.forEach { credit ->
-                    PersonRow(
-                        name = credit.name,
-                        subtitle = credit.subtitle,
-                        avatarUrl = githubAvatarUrl(credit.githubUser),
-                        showArrow = false,
-                        onClick = { context.openUrl(credit.url) },
-                    )
-                }
-            }
-
-            Spacer(Modifier.height(8.dp))
-            AndMoreRow(
-                avatars = remember { MoreCredits.take(3).map { githubAvatarUrl(it.githubUser) } },
-                onClick = { popup.showCreditsSheet() },
+            // mochy's devs, the projects tunova is built on and the contributors all live one tap away on the credits page
+            AboutCardButton(
+                text = stringResource(R.string.about_credits_open),
+                onClick = { popup.showCreditsSheet(onOpenDevSpace) },
             )
 
             Spacer(Modifier.height(18.dp))
@@ -669,35 +644,20 @@ private fun ColumnScope.AboutSheetContent(
                 )
             }
 
-            Spacer(Modifier.height(18.dp))
-            SectionHeader(stringResource(R.string.about_cool_contributors))
-            Spacer(Modifier.height(8.dp))
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(MenuRowSurface)
-                        .padding(vertical = 6.dp),
-            ) {
-                contributors.forEach { contributor ->
-                    PersonRow(
-                        name = contributor.login,
-                        subtitle = null,
-                        avatarUrl = contributor.avatarUrl,
-                        showArrow = false,
-                        onClick = { context.openUrl(contributor.profileUrl) },
-                    )
-                }
-            }
             Spacer(Modifier.height(8.dp))
         }
     }
 }
 
 @Composable
-private fun ColumnScope.CreditsSheetContent() {
+private fun ColumnScope.CreditsSheetContent(onOpenDevSpace: (Int) -> Unit) {
     val context = LocalContext.current
+    var contributors by remember { mutableStateOf(cachedContributors ?: FallbackContributors) }
+
+    LaunchedEffect(Unit) {
+        contributors = fetchContributors()
+    }
+
     Column(
         modifier =
             Modifier
@@ -714,6 +674,31 @@ private fun ColumnScope.CreditsSheetContent() {
             letterSpacing = (-1.4).sp,
         )
         Spacer(Modifier.height(16.dp))
+        SectionHeader(stringResource(R.string.about_meet_lead_dev))
+        Spacer(Modifier.height(8.dp))
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(MenuRowSurface)
+                    .padding(vertical = 6.dp),
+        ) {
+            LeadDevs.forEach { dev ->
+                PersonRow(
+                    name = dev.name,
+                    subtitle = null,
+                    avatarUrl = githubAvatarUrl(dev.githubUser),
+                    fallbackRes = dev.fallbackAvatar,
+                    showArrow = true,
+                    onClick = { onOpenDevSpace(dev.devSpaceIndex) },
+                )
+            }
+        }
+
+        Spacer(Modifier.height(18.dp))
+        SectionHeader(stringResource(R.string.about_we_wont_exist))
+        Spacer(Modifier.height(8.dp))
         Column(
             modifier =
                 Modifier
@@ -729,6 +714,28 @@ private fun ColumnScope.CreditsSheetContent() {
                     avatarUrl = githubAvatarUrl(credit.githubUser),
                     showArrow = true,
                     onClick = { context.openUrl(credit.url) },
+                )
+            }
+        }
+
+        Spacer(Modifier.height(18.dp))
+        SectionHeader(stringResource(R.string.about_cool_contributors))
+        Spacer(Modifier.height(8.dp))
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(MenuRowSurface)
+                    .padding(vertical = 6.dp),
+        ) {
+            contributors.forEach { contributor ->
+                PersonRow(
+                    name = contributor.login,
+                    subtitle = null,
+                    avatarUrl = contributor.avatarUrl,
+                    showArrow = false,
+                    onClick = { context.openUrl(contributor.profileUrl) },
                 )
             }
         }
@@ -996,52 +1003,6 @@ private fun PersonRow(
             Spacer(Modifier.width(10.dp))
             ArrowBadge()
         }
-    }
-}
-
-@Composable
-private fun AndMoreRow(
-    avatars: List<String>,
-    onClick: () -> Unit,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val circleSize = 22.dp
-    val step = 13.dp
-    val stackWidth = circleSize + step * (avatars.size - 1).coerceAtLeast(0)
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier =
-            Modifier
-                .pressBounce(interaction, pressedScale = 0.97f)
-                .fillMaxWidth()
-                .height(54.dp)
-                .clip(RoundedCornerShape(20.dp))
-                .background(MenuRowSurface)
-                .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-                .padding(horizontal = 16.dp),
-    ) {
-        Box(
-            contentAlignment = Alignment.CenterStart,
-            modifier = Modifier.width(stackWidth).height(circleSize),
-        ) {
-            avatars.forEachIndexed { index, url ->
-                GithubAvatar(
-                    url = url,
-                    size = circleSize,
-                    modifier =
-                        Modifier
-                            .offset(x = step * index)
-                            .border(1.5.dp, MenuRowSurface, CircleShape),
-                )
-            }
-        }
-        Spacer(Modifier.width(12.dp))
-        Text(
-            text = stringResource(R.string.about_and_more),
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = (-0.4).sp,
-        )
     }
 }
 

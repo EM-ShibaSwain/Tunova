@@ -79,8 +79,8 @@ internal val CustomisePageMargin = 20.dp
 // the slider runs from a square corner to this many px
 internal const val MaxCoverRadius = 45f
 
-// how round covers are until someone changes it, and where the reset puts them back
-internal const val DefaultCoverRadius = 25f
+// how round covers are until someone changes it, and where the reset puts them back: a softly cornered square like apple music's artwork
+internal const val DefaultCoverRadius = com.mochyy.mochymusic.ui.component.DefaultHomeCoverRadius
 
 internal val CardShape by squarable { RoundedCornerShape(22.dp) }
 internal val SliderCardShape by squarable { RoundedCornerShape(20.dp) }

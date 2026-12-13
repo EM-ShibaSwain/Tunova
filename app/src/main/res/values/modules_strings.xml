@@ -317,7 +317,7 @@
     <string name="modules_rule_3">3. Needs the same signing key if it has scripts</string>
     <string name="modules_rule_4">4. If it\'s a local module, enable local HTTP in Security &amp; Privacy settings</string>
     <string name="modules_rule_5">5. Follow mochy.fun/wiki/#modules-trouble</string>
-    <string name="modules_rules_footnote">Do not scream at Mochy devs if it doesn\'t work.</string>
+    <string name="modules_rules_footnote">Do not scream at the devs if it doesn\'t work.</string>
     <string name="modules_blocked_title">Blocked</string>
     <string name="modules_blocked_not_signed_body">This module runs its own script, and the signing key is not the same as this app version.</string>
     <string name="modules_blocked_http_body">This module uses plain HTTP or a local address, which is blocked in Security &amp; Privacy settings.</string>

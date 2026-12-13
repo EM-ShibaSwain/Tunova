@@ -191,10 +191,9 @@ internal object ScriptSecurityScanner {
     // stuff a legit music script has zero damn business touching
     private val BlockedSecretRules = listOf(
         Regex("""innerTubeCookie|SAPISID|PAPISID|__Secure-3PSID""", RegexOption.IGNORE_CASE) to "references YouTube login cookies",
-        Regex("""cloud_backup_account|\.vault_k|mochy_secrets|SecretVault|SecretPreferences""", RegexOption.IGNORE_CASE) to "targets Mochy secret storage",
+        Regex("""cloud_backup_account|\.vault_k|mochy_secrets|SecretVault|SecretPreferences""", RegexOption.IGNORE_CASE) to "targets Tunova secret storage",
         Regex("""webdav[_-]?(pass|pwd|password|user|auth)|proxyPassword|discordAccessToken|discordRefreshToken""", RegexOption.IGNORE_CASE) to "targets saved account passwords/tokens",
         Regex("""settings\.preferences_pb|/data/data/|/data/user/|shared_prefs|no_backup""", RegexOption.IGNORE_CASE) to "probes private app files",
-        Regex("""(mochy-module-feed\.mochyy\.workers\.dev|feed\.mochy\.fun)""", RegexOption.IGNORE_CASE) to "targets Mochy's own module store API",
     )
 
     private val BlockedLocalRules = listOf(

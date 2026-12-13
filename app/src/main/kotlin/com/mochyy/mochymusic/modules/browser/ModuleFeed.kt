@@ -403,12 +403,12 @@ class ModuleFeed @Inject constructor(
     }
 
     companion object {
-        // the worker's address (see the mochy-module-feed project); blank makes the browser say it isn't set up
-        const val FeedUrl = "https://feed.mochy.fun"
+        // blank: tunova has no module store, so every store button hides and the store screen says it isn't set up
+        const val FeedUrl = ""
         // Discord OAuth2 callback is registered on the workers.dev host; /login shares the same worker and session store
-        const val LoginUrl = "https://mochy-module-feed.mochyy.workers.dev"
+        const val LoginUrl = ""
         // public r2 host for store icons and pictures so image loads skip the worker
-        const val AssetsUrl = "https://cdn.mochy.fun"
+        const val AssetsUrl = ""
 
         private const val SessionKey = "session"
         // the store's list is kept this long before it's asked for again

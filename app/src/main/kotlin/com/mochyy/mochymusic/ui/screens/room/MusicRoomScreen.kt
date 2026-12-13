@@ -68,6 +68,9 @@ import com.mochyy.mochymusic.ui.component.TopToaster
 
 const val MusicRoomRoute = "music_room"
 
+// music room isn't ready for everyone yet, so its page only says it's coming soon; set this to false to bring back creating and joining rooms
+private const val MusicRoomComingSoon = true
+
 @Composable
 fun MusicRoomScreen(navController: NavController) {
     val context = LocalContext.current
@@ -77,21 +80,46 @@ fun MusicRoomScreen(navController: NavController) {
         title = stringResource(R.string.music_room_title),
         onBack = { navController.navigateUp() },
     ) {
-        when (val room = state) {
-            RoomState.Idle -> Lobby(
-                onCreate = { MusicRoom.create(context) },
-                onJoin = { MusicRoom.join(context, it) },
-            )
-            RoomState.Connecting -> Busy(stringResource(R.string.music_room_connecting))
-            is RoomState.Failed -> RoomCard {
-                Text(stringResource(room.message), style = MaterialTheme.typography.bodyLarge)
-                Button(onClick = { MusicRoom.dismissError() }, modifier = Modifier.fillMaxWidth()) {
-                    Text(stringResource(R.string.music_room_ok))
+        if (MusicRoomComingSoon) {
+            ComingSoon()
+        } else {
+            when (val room = state) {
+                RoomState.Idle -> Lobby(
+                    onCreate = { MusicRoom.create(context) },
+                    onJoin = { MusicRoom.join(context, it) },
+                )
+                RoomState.Connecting -> Busy(stringResource(R.string.music_room_connecting))
+                is RoomState.Failed -> RoomCard {
+                    Text(stringResource(room.message), style = MaterialTheme.typography.bodyLarge)
+                    Button(onClick = { MusicRoom.dismissError() }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.music_room_ok))
+                    }
                 }
+                is RoomState.InRoom -> InRoom(room)
             }
-            is RoomState.InRoom -> InRoom(room)
         }
         Spacer(Modifier.height(140.dp))
+    }
+}
+
+// ---- while the feature isn't out yet ------------------------------------------------------------
+
+@Composable
+private fun ComingSoon() {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text(
+            text = stringResource(R.string.music_room_subtitle),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        RoomCard {
+            Text(stringResource(R.string.music_room_coming_soon), style = MaterialTheme.typography.titleLarge)
+            Text(
+                text = stringResource(R.string.music_room_coming_soon_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 

@@ -1,13 +1,13 @@
 name: Release
 
-# a tag like mochy-10.0.0 builds the signed release and leaves it as a draft; started by hand without a tag it builds one apk to download, no release
+# a tag like tunova-10.2.2 builds the signed release and leaves it as a draft; started by hand without a tag it builds one apk to download, no release
 on:
   push:
-    tags: [ 'mochy-*' ]
+    tags: [ 'tunova-*' ]
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag to release, like mochy-10.0.0. Leave empty to only build an apk to download'
+        description: 'Tag to release, like tunova-10.2.2. Leave empty to only build an apk to download'
         required: false
         default: ''
       build:
@@ -24,12 +24,12 @@ jobs:
     name: Build signed APKs
     runs-on: ubuntu-latest
     # forks never get the keys, and a build without them would be signed with a throwaway one
-    if: github.repository == 'realidkroo/Mochy-Music'
+    if: github.repository == 'EM-ShibaSwain/Tunova'
     env:
       TAG: ${{ github.event.inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
       BUILD: ${{ github.event.inputs.build || 'release-arm64' }}
-      # sha-256 of mochy's release certificate; the 8.5.x updater only hands over to an apk signed with exactly this
-      RELEASE_CERT_SHA256: 76660fe9afde54a5850c1ea32753d3d49e9f5667dc7af09feaa1fd823de7da6a
+      # sha-256 of tunova's release certificate (app/keystore/release.keystore, alias tunova); a build signed with any other key is refused
+      RELEASE_CERT_SHA256: 98ca704f7c6cf287db10c3c3143d3e16629f4d66fbc908db799d8314074040a6
       # the debug key from the dev mac, so these debug builds install over the ones built there
       DEBUG_CERT_SHA256: a0ed962891984c29e8b7cbc06349795841d52ab20c93ae2d5adf118384bb1ba2
     steps:
@@ -42,7 +42,7 @@ jobs:
           version=$(grep 'versionName =' app/build.gradle.kts | head -n 1 | sed 's/.*versionName = "\(.*\)".*/\1/; s/ build#.*//')
           echo "VERSION=$version" >> "$GITHUB_ENV"
           if [ -n "$TAG" ]; then
-            if [ "$TAG" != "mochy-$version" ]; then
+            if [ "$TAG" != "tunova-$version" ]; then
               echo "::error::tag $TAG doesn't match versionName $version in app/build.gradle.kts"
               exit 1
             fi
@@ -83,7 +83,7 @@ jobs:
           fi
           for name in $needed; do
             if [ -z "${!name}" ]; then
-              echo "::error::the $name secret is missing, so this build can't be signed with mochy's key"
+              echo "::error::the $name secret is missing, so this build can't be signed with tunova's key"
               exit 1
             fi
           done
@@ -150,7 +150,7 @@ jobs:
             fi
             digest=$("$apksigner" verify --print-certs "$apk" | grep 'certificate SHA-256 digest' | head -n 1 | awk '{print $NF}')
             if [ "$digest" != "$expected" ]; then
-              echo "::error::$abi apk is signed with $digest, not mochy's $VARIANT key"
+              echo "::error::$abi apk is signed with $digest, not tunova's $VARIANT key"
               exit 1
             fi
             cp "$apk" out/
@@ -166,7 +166,7 @@ jobs:
             fi
             digest=$("$apksigner" verify --print-certs "$packApk" | grep 'certificate SHA-256 digest' | head -n 1 | awk '{print $NF}')
             if [ "$digest" != "$expected" ]; then
-              echo "::error::$svc pack is signed with $digest, not mochy's $VARIANT key"
+              echo "::error::$svc pack is signed with $digest, not tunova's $VARIANT key"
               exit 1
             fi
             cp "$packFile" out/
@@ -176,7 +176,7 @@ jobs:
         if: env.TAG == ''
         uses: actions/upload-artifact@v4
         with:
-          name: mochy-${{ env.VERSION }}-${{ env.BUILD }}
+          name: tunova-${{ env.VERSION }}-${{ env.BUILD }}
           path: out/*
           retention-days: 14
 
@@ -188,7 +188,7 @@ jobs:
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release upload "$TAG" out/* --clobber
           else
-            gh release create "$TAG" out/* --draft --title "Mochy $VERSION" --notes "Mochy $VERSION"
+            gh release create "$TAG" out/* --draft --title "Tunova $VERSION" --notes "Tunova $VERSION"
           fi
 
       - name: Remove the keys from the runner

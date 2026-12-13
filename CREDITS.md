@@ -2,7 +2,9 @@
 
 ## Tunova
 
-Developed by **Shiba Prasad**.
+Developed by **Shiba Prasad**
+- GitHub: https://github.com/theshibaprasad/
+- LinkedIn: https://www.linkedin.com/in/theshibaprasad/
 
 ## Built on
 
@@ -15,4 +17,4 @@ Mochy itself is a fork of **ViviMusic** by vivizzz007 (https://github.com/vivizz
 which is built on **Metrolist** by Mostafa Alagamy (https://github.com/mostafaalagamy/Metrolist).
 
 The full list of projects and open APIs that make this app possible is in the README, under
-"These incredible project helped mochy a lot!" and "Open source APIs mochy talks to!!".
+"Credits & license".

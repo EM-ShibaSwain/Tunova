@@ -53,7 +53,9 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.navigation.NavBackStackEntry
 
 /** every Home cover card is drawn with this radius, so the open transition starts from it */
-var HomeCardCornerRadius by mutableStateOf(25.dp)
+// album art rounding before the saved setting is read, and for anyone who never moved the slider
+const val DefaultHomeCoverRadius = 12f
+var HomeCardCornerRadius by mutableStateOf(DefaultHomeCoverRadius.dp)
 
 /** the soft spring a screen grows out of its card on (~0.6s), interruptible like iOS opening an app */
 const val ContainerOpenDamping = 0.88f

@@ -325,14 +325,14 @@ class DiscordPresence @Inject constructor(
     private fun candidatesFor(picture: PresencePicture?): List<String> = when (picture) {
         null -> emptyList()
         is PresencePicture.Web -> listOf(picture.url)
-        is PresencePicture.Status -> listOf(PresenceImages.statusUrl(picture))
-        PresencePicture.Logo -> listOf(PresenceImages.LogoUrl)
+        // the status badge and the logo were pictures on mochy's github, tunova sends no picture for them
+        is PresencePicture.Status -> emptyList()
+        PresencePicture.Logo -> emptyList()
         is PresencePicture.Spinning -> listOfNotNull(spinning.urlFor(picture.sourceUrl, picture.style), stillUrl(picture.sourceUrl))
         is PresencePicture.Local -> listOfNotNull(uploads.urlFor(picture.sourceUrl))
         is PresencePicture.Canvas -> listOfNotNull(
             canvasGif.urlFor(picture.title, picture.artist, picture.durationSec, picture.source, picture.fps, picture.size),
             picture.fallback?.let(::stillUrl),
-            PresenceImages.LogoUrl,
         )
     }
 

@@ -71,6 +71,9 @@ app/*.json
 
 # Keystores
 app/persistent-debug.keystore
+# the release signing key: whoever has it can publish updates as this app, so it never goes in git
+app/keystore/
+*.jks
 
 # Native & C++ build outputs
 .externalNativeBuild

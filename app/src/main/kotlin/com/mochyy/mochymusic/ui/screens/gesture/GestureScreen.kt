@@ -284,7 +284,7 @@ private fun CustomiseSectionContent(section: CustomiseSection, fontSectionState:
             )
         }
         CustomiseSection.PLAYLIST -> {
-            val (coverRadiusPx) = rememberPreference(ThumbnailCornerRadiusKey, defaultValue = 25f)
+            val (coverRadiusPx) = rememberPreference(ThumbnailCornerRadiusKey, defaultValue = DefaultCoverRadius)
             val (playlistStyle, onPlaylistStyleChange) = rememberEnumPreference(PlaylistStyleKey, defaultValue = PlaylistStyle.FLOW)
             StylePagerSection(
                 category = stringResource(R.string.customise_playlist_styles),
@@ -297,7 +297,7 @@ private fun CustomiseSectionContent(section: CustomiseSection, fontSectionState:
         }
         CustomiseSection.PLAYER -> PlayerSection()
         CustomiseSection.HOME -> {
-            val (coverRadiusPx) = rememberPreference(ThumbnailCornerRadiusKey, defaultValue = 25f)
+            val (coverRadiusPx) = rememberPreference(ThumbnailCornerRadiusKey, defaultValue = DefaultCoverRadius)
             val (homeStyle, onHomeStyleChange) = rememberEnumPreference(HomeStyleKey, defaultValue = HomeStyle.MOCHYY)
             StylePagerSection(
                 category = stringResource(R.string.customise_home_styles),

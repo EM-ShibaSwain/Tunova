@@ -2,6 +2,8 @@
 <!-- Music Room: listen together with up to 2 friends over the internet (musicroom/MusicRoom.kt, server/music-room) -->
 <resources>
     <string name="music_room_title">Music Room</string>
+    <string name="music_room_coming_soon">Coming soon</string>
+    <string name="music_room_coming_soon_body">Music Room is still being built. Soon you\'ll be able to listen together with friends, right here.</string>
     <string name="music_room_subtitle">Listen together with up to 2 friends, anywhere. Everyone hears the same song at the same moment, each on their own phone.</string>
     <string name="music_room_create">Create a room</string>
     <string name="music_room_create_desc">You get a 6-character code to share. You pick what plays.</string>
