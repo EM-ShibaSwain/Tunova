@@ -124,10 +124,10 @@ private suspend fun checkUpdate(channel: UpdateChannel, force: Boolean): UpdateS
     )
 
 /** shows the app version sheet as a PopupSheet, see docs/popup-sheet.skill.md */
-fun PopupSheetState.showUpdateSheet(updateState: UpdateState, onOpenDevSpace: (Int) -> Unit = {}) {
+fun PopupSheetState.showUpdateSheet(updateState: UpdateState, onOpenDevSpace: (Int) -> Unit = {}, openPage: ((String) -> Unit)? = null) {
     val popup = this
     show(buttonBar = { SheetPrimaryButton(text = stringResource(R.string.done), onClick = popup::dismiss) }) {
-        UpdateSheetContent(initialState = updateState, popup = popup, onOpenDevSpace = onOpenDevSpace)
+        UpdateSheetContent(initialState = updateState, popup = popup, onOpenDevSpace = onOpenDevSpace, openPage = openPage)
     }
 }
 
@@ -173,6 +173,7 @@ private fun ColumnScope.UpdateSheetContent(
     initialState: UpdateState,
     popup: PopupSheetState,
     onOpenDevSpace: (Int) -> Unit,
+    openPage: ((String) -> Unit)?,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -208,7 +209,7 @@ private fun ColumnScope.UpdateSheetContent(
     Box(Modifier.fillMaxWidth()) {
         // centred just inside the sheet's top-right corner so its edge cuts the ring off, no size of its own so it never pushes content around
         VersionRing(
-            text = "MOCHY $installed",
+            text = "TUNOVA $installed",
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .layout { measurable, constraints ->
@@ -308,7 +309,7 @@ private fun ColumnScope.UpdateSheetContent(
                 ActionRow(
                     icon = R.drawable.info,
                     label = stringResource(R.string.about_app),
-                    onClick = { popup.showAboutSheet() },
+                    onClick = { popup.showAboutSheet(openPage) },
                 )
             }
             Spacer(Modifier.height(6.dp))

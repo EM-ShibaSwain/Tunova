@@ -59,7 +59,10 @@ import com.mochyy.mochymusic.core.updater.DeveloperGithubUser
 import com.mochyy.mochymusic.core.updater.DeveloperLinkedInUrl
 import com.mochyy.mochymusic.core.updater.DeveloperName
 import com.mochyy.mochymusic.core.updater.GithubRepoUrl
+import androidx.navigation.NavController
+import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.PopupSheetState
+import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.component.pressBounce
 import com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
@@ -244,10 +247,50 @@ private val Licenses =
 // github redirects username.png straight to the user's current avatar without counting against the api rate limit
 private fun githubAvatarUrl(githubUser: String): String = "https://github.com/$githubUser.png?size=160"
 
-fun PopupSheetState.showAboutSheet() {
+// the full list of licenses as a normal page, opened from the about sheet
+const val LicensesRoute = "licenses"
+
+// openPage closes the sheets and opens a normal page; without it the license list falls back to a sheet on top
+fun PopupSheetState.showAboutSheet(openPage: ((String) -> Unit)? = null) {
     val popup = this
     show(buttonBar = { SheetPrimaryButton(text = stringResource(R.string.done), onClick = popup::dismiss) }) {
-        AboutSheetContent(popup = popup)
+        AboutSheetContent(popup = popup, openPage = openPage)
+    }
+}
+
+@Composable
+fun LicensesScreen(navController: NavController) {
+    val context = LocalContext.current
+    val popup = LocalZoomOutOverlayState.current
+    SubSettingsScaffold(
+        title = stringResource(R.string.about_license),
+        onBack = { navController.navigateUp() },
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        ) {
+            Licenses.forEach { entry ->
+                LicenseCard(
+                    entry = entry,
+                    onClick = {
+                        val asset = entry.assetPath
+                        if (asset != null) {
+                            popup.showLicenseTextSheet(
+                                tag = entry.tag,
+                                title = entry.title,
+                                assetPath = asset,
+                                url = entry.url,
+                            )
+                        } else {
+                            context.openUrl(entry.url)
+                        }
+                    },
+                )
+            }
+        }
     }
 }
 
@@ -271,7 +314,7 @@ private fun PopupSheetState.showLicenseTextSheet(
 }
 
 @Composable
-private fun ColumnScope.AboutSheetContent(popup: PopupSheetState) {
+private fun ColumnScope.AboutSheetContent(popup: PopupSheetState, openPage: ((String) -> Unit)?) {
     val context = LocalContext.current
     val installed = shortVersion(BuildConfig.VERSION_NAME)
     val scrollState = rememberScrollState()
@@ -427,7 +470,9 @@ private fun ColumnScope.AboutSheetContent(popup: PopupSheetState) {
                 )
                 AboutCardButton(
                     text = stringResource(R.string.about_more_license),
-                    onClick = { popup.showLicenseSheet() },
+                    onClick = {
+                        if (openPage != null) openPage(LicensesRoute) else popup.showLicenseSheet()
+                    },
                 )
             }
 

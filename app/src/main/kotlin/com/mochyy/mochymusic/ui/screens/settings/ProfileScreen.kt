@@ -323,7 +323,7 @@ fun ProfileScreen(navController: NavController) {
     val time = rememberRecapTime(running = !storyCovering, held = { headerCovered || profile.holdsPage || profileSheet.isOpen || obscured.value })
     val measurer = rememberTextMeasurer()
     val giant = remember {
-        GiantTextState("MOCHY", filledRows = 0..0).apply { color = { lerp(HeaderSurfaceText, StoryTextDark, expand) } }
+        GiantTextState("TUNOVA", filledRows = 0..0).apply { color = { lerp(HeaderSurfaceText, StoryTextDark, expand) } }
     }
 
     // whether there's a recap waiting, so the pull hint can say so now and then
@@ -869,6 +869,11 @@ fun ProfileScreen(navController: NavController) {
                             zoomOutState.dismissAll()
                             navController.navigate("developer_space?person=$personIndex")
                         }
+                        // closes the about/version sheets and opens a normal page, like the license list
+                        val openPage: (String) -> Unit = { route ->
+                            zoomOutState.dismissAll()
+                            navController.navigate(route)
+                        }
                         val hasUpdate = updateState is com.mochyy.mochymusic.core.updater.UpdateState.Available
 
                         SectionHeading(stringResource(R.string.profile_section_what_to_do))
@@ -894,10 +899,10 @@ fun ProfileScreen(navController: NavController) {
                         SectionHeading(stringResource(R.string.profile_section_mochy_stuff))
                         VersionCard(
                             hasUpdate = hasUpdate,
-                            onCardClick = { zoomOutState.showUpdateSheet(updateState, onOpenDevSpace = openDevSpace) },
+                            onCardClick = { zoomOutState.showUpdateSheet(updateState, onOpenDevSpace = openDevSpace, openPage = openPage) },
                         )
                         Spacer(Modifier.height(12.dp))
-                        DeveloperCard(onClick = { zoomOutState.showAboutSheet() })
+                        DeveloperCard(onClick = { zoomOutState.showAboutSheet(openPage) })
                         Spacer(Modifier.height(180.dp))
                     }
                     },

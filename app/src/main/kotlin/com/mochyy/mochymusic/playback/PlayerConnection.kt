@@ -626,7 +626,11 @@ class PlayerConnection(
         Timber.tag(TAG).d("Attached to new player instance: $newPlayer")
     }
 
+    // goes up each time something asks to play a new queue (a tap on a song), so a search box can close its keyboard; a song ending on its own doesn't count
+    val playRequests = MutableStateFlow(0)
+
     fun playQueue(queue: Queue) {
+        playRequests.value = playRequests.value + 1
         if (remote?.takeQueue(queue) == true) return
         if (!playerReadinessFlow.value) {
             Timber.tag(TAG).w("playQueue called before player ready; delegating to service")

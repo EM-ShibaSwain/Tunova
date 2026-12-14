@@ -64,6 +64,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import com.mochyy.mochymusic.LocalPlayerConnection
+import kotlinx.coroutines.flow.drop
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -450,6 +453,19 @@ fun SearchField(
         // only a real open counts: the keyboard coming up can change the nav bar inset, which rebuilds the sheet and nudges its progress a hair above zero, and that used to close the keyboard it had just opened
         snapshotFlow { sheet.isExpandedOrExpanding || sheet.progress > 0.2f }.collect { playerOpening ->
             if (playerOpening && fieldHasFocus) focusManager.clearFocus()
+        }
+    }
+
+    // a song picked from search starts in the mini player, which never opens the sheet above, so close the keyboard as soon as a song is asked to play
+    val playerConnection = LocalPlayerConnection.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(playerConnection, focusManager) {
+        val connection = playerConnection ?: return@LaunchedEffect
+        connection.playRequests.drop(1).collect {
+            if (fieldHasFocus) {
+                focusManager.clearFocus()
+                keyboard?.hide()
+            }
         }
     }
 
