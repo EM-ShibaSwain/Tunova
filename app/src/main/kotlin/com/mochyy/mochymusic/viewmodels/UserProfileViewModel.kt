@@ -5,7 +5,12 @@ package com.mochyy.mochymusic.viewmodels
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mochyy.mochymusic.backend.CatalogBackend
 import com.mochyy.mochymusic.db.MusicDatabase
+import com.mochyy.mochymusic.utils.ArtistImageResolver
+import kotlinx.coroutines.launch
+import java.time.Duration
+import java.time.LocalDateTime
 import com.mochyy.mochymusic.db.entities.Artist
 import com.mochyy.mochymusic.db.entities.Playlist
 import com.mochyy.mochymusic.db.entities.Song
@@ -53,6 +58,29 @@ class UserProfileViewModel @Inject constructor(
 
     val topArtists: StateFlow<List<Artist>?> = database.mostPlayedArtists(fromTimeStamp = 0L, limit = 12)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    // an artist that only came in with a song has no picture until something looks one up, the library does that when it opens and this page didn't, so its circles stayed blank; each artist is looked up once per run, the database update then refills the list
+    private val pictureTried = HashSet<String>()
+
+    init {
+        viewModelScope.launch(Dispatchers.IO) {
+            database.mostPlayedArtists(fromTimeStamp = 0L, limit = 12)
+                .map { list -> list.map { it.artist }.filter { it.thumbnailUrl == null || Duration.between(it.lastUpdateTime, LocalDateTime.now()) > Duration.ofDays(10) } }
+                .collect { stale ->
+                    stale.filter { pictureTried.add(it.id) }.forEach { artist ->
+                        val preferred = ArtistImageResolver.resolveThumbnail(artist)
+                        CatalogBackend.artist(artist.id)
+                            .onSuccess { page -> database.query { update(artist, page, preferred) } }
+                            .onFailure {
+                                // the catalog failing doesn't mean nothing was found, keep a picture a cover provider gave
+                                if (preferred != null) {
+                                    database.query { update(artist.copy(thumbnailUrl = preferred, lastUpdateTime = LocalDateTime.now())) }
+                                }
+                            }
+                    }
+                }
+        }
+    }
 
     // the total play time changes with every logged play, which is exactly when these go stale
     val listens: StateFlow<List<ListenTotal>?> = database.totalListeningTimeMs()
