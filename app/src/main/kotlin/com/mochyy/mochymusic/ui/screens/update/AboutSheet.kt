@@ -3,6 +3,10 @@
 package com.mochyy.mochymusic.ui.screens.update
 
 import androidx.annotation.DrawableRes
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -59,10 +63,7 @@ import com.mochyy.mochymusic.core.updater.DeveloperGithubUser
 import com.mochyy.mochymusic.core.updater.DeveloperLinkedInUrl
 import com.mochyy.mochymusic.core.updater.DeveloperName
 import com.mochyy.mochymusic.core.updater.GithubRepoUrl
-import androidx.navigation.NavController
-import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.PopupSheetState
-import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.component.pressBounce
 import com.mochyy.mochymusic.ui.player.menu.MenuRowSurface
@@ -247,74 +248,63 @@ private val Licenses =
 // github redirects username.png straight to the user's current avatar without counting against the api rate limit
 private fun githubAvatarUrl(githubUser: String): String = "https://github.com/$githubUser.png?size=160"
 
-// the full list of licenses as a normal page, opened from the about sheet
-const val LicensesRoute = "licenses"
-
-// openPage closes the sheets and opens a normal page; without it the license list falls back to a sheet on top
-fun PopupSheetState.showAboutSheet(openPage: ((String) -> Unit)? = null) {
-    val popup = this
-    show(buttonBar = { SheetPrimaryButton(text = stringResource(R.string.done), onClick = popup::dismiss) }) {
-        AboutSheetContent(popup = popup, openPage = openPage)
-    }
+// the screens the about sheet can show; the license list and a license's text open inside the same sheet instead of a new sheet or page
+private sealed interface AboutPage {
+    data object Main : AboutPage
+    data object LicenseList : AboutPage
+    data class LicenseText(val tag: String, val title: String, val assetPath: String, val url: String?) : AboutPage
 }
 
-@Composable
-fun LicensesScreen(navController: NavController) {
-    val context = LocalContext.current
-    val popup = LocalZoomOutOverlayState.current
-    SubSettingsScaffold(
-        title = stringResource(R.string.about_license),
-        onBack = { navController.navigateUp() },
-    ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-        ) {
-            Licenses.forEach { entry ->
-                LicenseCard(
-                    entry = entry,
-                    onClick = {
-                        val asset = entry.assetPath
-                        if (asset != null) {
-                            popup.showLicenseTextSheet(
-                                tag = entry.tag,
-                                title = entry.title,
-                                assetPath = asset,
-                                url = entry.url,
-                            )
-                        } else {
-                            context.openUrl(entry.url)
-                        }
-                    },
+fun PopupSheetState.showAboutSheet() {
+    val popup = this
+    show(buttonBar = { SheetPrimaryButton(text = stringResource(R.string.done), onClick = popup::dismiss) }) {
+        // a small history inside the sheet: back (the arrow row or the phone's back) steps one screen back, swiping down still closes the sheet
+        var pages by remember { mutableStateOf(listOf<AboutPage>(AboutPage.Main)) }
+        val page = pages.last()
+        val open: (AboutPage) -> Unit = { pages = pages + it }
+        val back: () -> Unit = { pages = pages.dropLast(1) }
+        BackHandler(enabled = pages.size > 1, onBack = back)
+        // a quick fade each time the sheet swaps screens, the first screen comes in with the sheet itself
+        val fade = remember(page) { Animatable(if (page == AboutPage.Main) 1f else 0f) }
+        LaunchedEffect(page) { fade.animateTo(1f, tween(220)) }
+        Column(Modifier.fillMaxWidth().weight(1f, fill = false).graphicsLayer { alpha = fade.value }) {
+            when (page) {
+                AboutPage.Main -> AboutSheetContent(onOpenLicenses = { open(AboutPage.LicenseList) }, onOpenLicense = open)
+                AboutPage.LicenseList -> LicenseSheetContent(onBack = back, onOpenLicense = open)
+                is AboutPage.LicenseText -> LicenseTextSheetContent(
+                    tag = page.tag,
+                    title = page.title,
+                    assetPath = page.assetPath,
+                    url = page.url,
+                    onBack = back,
                 )
             }
         }
     }
 }
 
-private fun PopupSheetState.showLicenseSheet() {
-    val popup = this
-    show(buttonBar = { SheetPrimaryButton(text = stringResource(R.string.done), onClick = popup::dismiss) }) {
-        LicenseSheetContent(popup = popup)
-    }
-}
-
-private fun PopupSheetState.showLicenseTextSheet(
-    tag: String,
-    title: String,
-    assetPath: String,
-    url: String? = null,
-) {
-    val popup = this
-    show(buttonBar = { SheetPrimaryButton(text = stringResource(R.string.done), onClick = popup::dismiss) }) {
-        LicenseTextSheetContent(tag = tag, title = title, assetPath = assetPath, url = url)
-    }
+// the row at the top of an inner screen that steps back to the one before it
+@Composable
+private fun SheetBackRow(label: String, onClick: () -> Unit) {
+    Text(
+        text = "\u2039 $label",
+        fontSize = 15.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = (-0.3).sp,
+        color = Color.White.copy(alpha = 0.7f),
+        modifier = Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = RemoteFocus,
+                onClick = onClick,
+            )
+            .padding(vertical = 6.dp, horizontal = 2.dp),
+    )
 }
 
 @Composable
-private fun ColumnScope.AboutSheetContent(popup: PopupSheetState, openPage: ((String) -> Unit)?) {
+private fun ColumnScope.AboutSheetContent(onOpenLicenses: () -> Unit, onOpenLicense: (AboutPage) -> Unit) {
     val context = LocalContext.current
     val installed = shortVersion(BuildConfig.VERSION_NAME)
     val scrollState = rememberScrollState()
@@ -460,19 +450,19 @@ private fun ColumnScope.AboutSheetContent(popup: PopupSheetState, openPage: ((St
                 LicenseCard(
                     entry = offlineGplEntry,
                     onClick = {
-                        popup.showLicenseTextSheet(
-                            tag = offlineGplEntry.tag,
-                            title = offlineGplTitle,
-                            assetPath = Gpl3Asset,
-                            url = offlineGplEntry.url,
+                        onOpenLicense(
+                            AboutPage.LicenseText(
+                                tag = offlineGplEntry.tag,
+                                title = offlineGplTitle,
+                                assetPath = Gpl3Asset,
+                                url = offlineGplEntry.url,
+                            ),
                         )
                     },
                 )
                 AboutCardButton(
                     text = stringResource(R.string.about_more_license),
-                    onClick = {
-                        if (openPage != null) openPage(LicensesRoute) else popup.showLicenseSheet()
-                    },
+                    onClick = onOpenLicenses,
                 )
             }
 
@@ -482,7 +472,7 @@ private fun ColumnScope.AboutSheetContent(popup: PopupSheetState, openPage: ((St
 }
 
 @Composable
-private fun ColumnScope.LicenseSheetContent(popup: PopupSheetState) {
+private fun ColumnScope.LicenseSheetContent(onBack: () -> Unit, onOpenLicense: (AboutPage) -> Unit) {
     val context = LocalContext.current
     Column(
         modifier =
@@ -492,6 +482,8 @@ private fun ColumnScope.LicenseSheetContent(popup: PopupSheetState) {
                 .padding(top = sheetHandleRoom()),
     ) {
         Spacer(Modifier.height(8.dp))
+        SheetBackRow(label = stringResource(R.string.about_app), onClick = onBack)
+        Spacer(Modifier.height(6.dp))
         Text(
             text = stringResource(R.string.about_license),
             fontSize = 36.sp,
@@ -507,11 +499,13 @@ private fun ColumnScope.LicenseSheetContent(popup: PopupSheetState) {
                     onClick = {
                         val asset = entry.assetPath
                         if (asset != null) {
-                            popup.showLicenseTextSheet(
-                                tag = entry.tag,
-                                title = entry.title,
-                                assetPath = asset,
-                                url = entry.url,
+                            onOpenLicense(
+                                AboutPage.LicenseText(
+                                    tag = entry.tag,
+                                    title = entry.title,
+                                    assetPath = asset,
+                                    url = entry.url,
+                                ),
                             )
                         } else {
                             context.openUrl(entry.url)
@@ -531,6 +525,7 @@ private fun ColumnScope.LicenseTextSheetContent(
     title: String,
     assetPath: String,
     url: String?,
+    onBack: () -> Unit,
 ) {
     val context = LocalContext.current
     var paragraphs by remember(assetPath) { mutableStateOf<List<String>?>(null) }
@@ -562,6 +557,8 @@ private fun ColumnScope.LicenseTextSheetContent(
         item(key = "header") {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Spacer(Modifier.height(8.dp))
+                SheetBackRow(label = stringResource(R.string.about_license), onClick = onBack)
+                Spacer(Modifier.height(6.dp))
                 Text(
                     text = tag,
                     fontSize = 12.sp,

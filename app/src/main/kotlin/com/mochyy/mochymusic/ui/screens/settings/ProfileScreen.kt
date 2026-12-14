@@ -869,11 +869,6 @@ fun ProfileScreen(navController: NavController) {
                             zoomOutState.dismissAll()
                             navController.navigate("developer_space?person=$personIndex")
                         }
-                        // closes the about/version sheets and opens a normal page, like the license list
-                        val openPage: (String) -> Unit = { route ->
-                            zoomOutState.dismissAll()
-                            navController.navigate(route)
-                        }
                         val hasUpdate = updateState is com.mochyy.mochymusic.core.updater.UpdateState.Available
 
                         SectionHeading(stringResource(R.string.profile_section_what_to_do))
@@ -899,10 +894,10 @@ fun ProfileScreen(navController: NavController) {
                         SectionHeading(stringResource(R.string.profile_section_mochy_stuff))
                         VersionCard(
                             hasUpdate = hasUpdate,
-                            onCardClick = { zoomOutState.showUpdateSheet(updateState, onOpenDevSpace = openDevSpace, openPage = openPage) },
+                            onCardClick = { zoomOutState.showUpdateSheet(updateState, onOpenDevSpace = openDevSpace) },
                         )
                         Spacer(Modifier.height(12.dp))
-                        DeveloperCard(onClick = { zoomOutState.showAboutSheet(openPage) })
+                        DeveloperCard(onClick = { zoomOutState.showAboutSheet() })
                         Spacer(Modifier.height(180.dp))
                     }
                     },

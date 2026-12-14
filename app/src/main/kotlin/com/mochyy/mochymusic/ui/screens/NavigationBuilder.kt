@@ -475,10 +475,6 @@ fun NavGraphBuilder.navigationBuilder(
         com.mochyy.mochymusic.ui.screens.recap.StatsScreen(navController = navController)
     }
 
-    composable(com.mochyy.mochymusic.ui.screens.update.LicensesRoute) {
-        com.mochyy.mochymusic.ui.screens.update.LicensesScreen(navController = navController)
-    }
-
     composable("cipher_settings") {
         com.mochyy.mochymusic.ui.screens.settings.CipherSettingsScreen(navController = navController)
     }
