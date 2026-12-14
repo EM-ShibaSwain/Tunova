@@ -43,6 +43,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import com.mochyy.mochymusic.ui.component.backdropClick
 import com.mochyy.mochymusic.ui.component.SheetGrabber
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
@@ -66,8 +68,13 @@ fun PhotoCropperContainer(
 
     val overlayProgress = remember { Animatable(0f) }
 
+    val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
     LaunchedEffect(uri) {
         if (uri != null) {
+            // the name field under the cropper kept its focus, so the keyboard came back over the crop tool where nothing takes typing
+            focusManager.clearFocus(force = true)
+            keyboard?.hide()
             overlayProgress.animateTo(1f, spring(dampingRatio = 0.82f, stiffness = 220f))
             withContext(Dispatchers.IO) {
                 try {

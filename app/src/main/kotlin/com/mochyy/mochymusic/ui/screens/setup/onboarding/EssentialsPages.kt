@@ -178,7 +178,7 @@ private fun PackRow(pack: EssentialPack, busy: Boolean, done: Boolean, dimmed: B
             PackIcon(pack.icon)
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(pack.name, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(com.mochyy.mochymusic.ui.screens.settings.modules.packDisplayName(pack.name), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val by = when {
                     done -> stringResource(R.string.essentials_installed)
                     busy -> stringResource(R.string.essentials_installing)
@@ -222,7 +222,7 @@ private fun PreinstalledRow(pack: InstalledPackInfo) {
             PackIcon(icon)
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(pack.name, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(com.mochyy.mochymusic.ui.screens.settings.modules.packDisplayName(pack.name), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(stringResource(R.string.essentials_preinstalled), color = Onb.Muted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(stringResource(R.string.essentials_preinstalled_note), color = Onb.Subtitle, fontSize = 12.sp, lineHeight = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }

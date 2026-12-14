@@ -257,7 +257,7 @@ private fun RemovePackDialog(pack: InstalledPackInfo, viewModel: ModulesViewMode
     val added = remember(pack.packId) { viewModel.packModuleCount(pack.packId) }
     var withModules by remember(pack.packId) { mutableStateOf(false) }
     ActionPromptDialog(
-        title = stringResource(R.string.module_remove_title, pack.name),
+        title = stringResource(R.string.module_remove_title, packDisplayName(pack.name)),
         onDismiss = onDone,
         onCancel = onDone,
         onConfirm = {

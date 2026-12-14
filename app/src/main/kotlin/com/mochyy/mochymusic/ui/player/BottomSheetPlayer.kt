@@ -1339,6 +1339,7 @@ private fun PlayerSheet(
 
             com.mochyy.mochymusic.ui.utils.OwnScope {
             if ((showDeck || (barLifted && showPlayerBottomCard)) && deckMounted) {
+                val deckLift = playerDeckLift()
                 PlayerBottomCardStack(
                     glassState = morphingGlassState,
                     progressProvider = progressProvider,
@@ -1355,6 +1356,8 @@ private fun PlayerSheet(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .widthIn(max = 600.dp)
+                        // lifted clear of the phone's swipe-home bar so swiping home doesn't start on the cards
+                        .padding(bottom = deckLift)
                         .padding(horizontal = 26.dp)
                         .onGloballyPositioned { if (state.isExpanded) rects.bottomBar = it.boundsInRoot() }
                         .then(Modifier.studioAnchor(studioAnchors) { it.card })
@@ -1403,7 +1406,7 @@ private fun PlayerSheet(
             // the transport row sits centred betwen the seek bar and the card, measured against where the bar is drawn and reading the nav bar only when there's no card, or it recomposed the whole player through the bar's hide animation
             val belowControls = when {
                 showVolumeBar -> flagshipBarFootprint()
-                showPlayerBottomCard -> PlayerDeckHeight
+                showPlayerBottomCard -> PlayerDeckHeight + playerDeckLift()
                 else -> WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 8.dp
             }
             val transportGap = (screenHeight * 0.19f - 37.dp - belowControls + TransportGapAboveRow + controlsDrawShift) / 2f

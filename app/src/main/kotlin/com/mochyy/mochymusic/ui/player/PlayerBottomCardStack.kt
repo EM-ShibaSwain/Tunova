@@ -9,6 +9,10 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,6 +35,9 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.offset
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
@@ -83,6 +90,15 @@ internal val PeekOffset = 7.dp
 
 /** The whole deck's height on screen: the card plus the back card peeking over it. */
 internal val PlayerDeckHeight = PlayerCardHeight + PeekOffset
+
+// a few dp of air between the phone's swipe-home bar and the cards
+private val DeckLiftGap = 4.dp
+
+/** How far the deck sits above the screen's bottom edge: clear of the swipe-home bar (or the nav buttons), so swiping home never starts on a card. Its body still runs down off the screen. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun playerDeckLift(): Dp =
+    WindowInsets.navigationBarsIgnoringVisibility.asPaddingValues().calculateBottomPadding() + DeckLiftGap
 
 // the card is longer than the screen shows so its body runs past the bottom edge, a plain height got clamped by the 50dp slot and the bottom border drew a hard line
 private val BottomBleed = 100.dp
@@ -346,8 +362,26 @@ internal fun PlayerBottomCardStack(
                 }
             }
         }
+        // the player design's little chevron over the deck: swipe up on the cards to switch between lyrics and the queue; it fades while a card grows into its page or the editor closes the deck off
+        Icon(
+            painter = painterResource(R.drawable.flagship_card_chevron),
+            contentDescription = null,
+            tint = Color.White,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .offset(y = -(DeckChevronHeight + DeckChevronGap))
+                .size(width = 18.dp, height = DeckChevronHeight)
+                .graphicsLayer {
+                    val opening = maxOf(transition.lyricsProgress, transition.queueProgress, transition.headerProgress).coerceIn(0f, 1f)
+                    alpha = DeckChevronAlpha * (1f - opening * 3f).coerceIn(0f, 1f) * (1f - closedProvider().coerceIn(0f, 1f))
+                },
+        )
     }
 }
+
+private val DeckChevronHeight = 10.dp
+private val DeckChevronGap = 6.dp
+private const val DeckChevronAlpha = 0.45f
 
 @Composable
 private fun BoxScope.DeckCard(

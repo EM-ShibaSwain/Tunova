@@ -54,12 +54,12 @@ internal fun InstalledPackCard(pack: InstalledPackInfo, on: Boolean, onToggle: (
             .background(ModuleRowColor)
             .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
-        ModuleLogo(pack.packId, pack.name, size = 50, art = pack.iconPath, corner = 0.24f)
+        ModuleLogo(pack.packId, packDisplayName(pack.name), size = 50, art = pack.iconPath, corner = 0.24f)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    pack.name,
+                    packDisplayName(pack.name),
                     fontFamily = InterFontFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 17.sp,
@@ -115,3 +115,6 @@ internal fun InstalledPackCard(pack: InstalledPackInfo, on: Boolean, onToggle: (
         }
     }
 }
+
+// what a pack is called on screen: the bundled pack is signed as "Mochy Essentials", so only the shown name says Tunova, the pack file and its id stay as they are
+internal fun packDisplayName(name: String): String = name.replace(Regex("mochy", RegexOption.IGNORE_CASE), "Tunova")

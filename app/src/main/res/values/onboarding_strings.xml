@@ -190,7 +190,7 @@
     <string name="essentials_install_changed">This pack\'s file changed since it was approved, so it wasn\'t installed.</string>
     <string name="essentials_install_broken">Couldn\'t install this pack. Try again in a bit.</string>
     <string name="essentials_install_offline">Couldn\'t download this pack. Check your connection and try again.</string>
-    <string name="essentials_install_not_signed">This pack isn\'t signed for this version of Mochy.</string>
+    <string name="essentials_install_not_signed">This pack isn\'t signed for this version of Tunova.</string>
     <string name="essentials_install_no_release">This pack has no release to install yet.</string>
 
     <!-- tutorial -->

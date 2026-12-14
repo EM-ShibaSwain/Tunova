@@ -275,7 +275,7 @@ private fun packRows(packs: List<com.mochyy.mochymusic.modules.pack.InstalledPac
         }
         PackRowData(
             id = pack.packId,
-            name = pack.name,
+            name = com.mochyy.mochymusic.ui.screens.settings.modules.packDisplayName(pack.name),
             icon = pack.iconPath,
             summary = summary,
             complete = PackCoverage.isComplete(pack.capabilities),
