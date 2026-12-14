@@ -40,7 +40,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -449,22 +448,7 @@ private fun Modifier.trailingFade(cut: (shownWidth: Float) -> Boolean = { true }
         }
     }
 
-/** How slowly a long title glides by, per second. */
-private val TitleScrollSpeed = 24.dp
-
-/** How long a long title rests at its start before it glides off again. */
-private const val TitleScrollRestMs = 2600L
-
-/** The space between the title's end and its next pass coming in behind it. */
-private val TitleLoopGap = 56.dp
-
-/** How far in from each edge the gliding title melts away. */
-private val TitleScrollFade = 22.dp
-
-// a gentle start and landing, so the glide never jolts off its rest or into it
-private val TitleGlideEasing = androidx.compose.animation.core.CubicBezierEasing(0.33f, 0f, 0.67f, 1f)
-
-// one line that, when it doesn't fit, rests then glides slowly off to the start and comes back in behind itself like on spotify, melting away softly at the edge it leaves by and the edge it comes in from; a title that fits sits still and unfaded so whatever follows like the format badge meets its last letter
+// one line that scrolls by once when it doesn't fit, fading where it's cut, a title that fits isn't faded at all so whatever follows like the format badge meets its last letter
 @Composable
 internal fun FadingOverflowText(
     text: String,
@@ -472,81 +456,19 @@ internal fun FadingOverflowText(
     color: Color,
     modifier: Modifier = Modifier,
 ) {
-    val density = androidx.compose.ui.platform.LocalDensity.current
+    // the marquee lays the text out at its full width, wider than it's shown when cut, read while drawing so a new width redraws the fade without recomposing
     var fullWidth by remember { mutableIntStateOf(0) }
-    var shownWidth by remember { mutableIntStateOf(0) }
-    val overflowing = shownWidth > 0 && fullWidth > shownWidth + 0.5f
-    val gapPx = with(density) { TitleLoopGap.toPx() }
-    val loopPx = fullWidth + gapPx
-    val glide = remember(text) { androidx.compose.animation.core.Animatable(0f) }
-    // only glides on the open player, the mini player under it doesn't need a title moving behind the sheet
-    val sheet = com.mochyy.mochymusic.ui.component.LocalPlayerBottomSheetState.current
-    val playerOpen by remember(sheet) { androidx.compose.runtime.derivedStateOf { sheet?.isExpanded != false } }
-
-    androidx.compose.runtime.LaunchedEffect(text, overflowing, loopPx, playerOpen) {
-        glide.snapTo(0f)
-        if (!overflowing || !playerOpen) return@LaunchedEffect
-        val speedPx = with(density) { TitleScrollSpeed.toPx() }
-        val millis = (loopPx / speedPx * 1000f).toInt().coerceAtLeast(1)
-        while (true) {
-            kotlinx.coroutines.delay(TitleScrollRestMs)
-            glide.animateTo(loopPx, tween(durationMillis = millis, easing = TitleGlideEasing))
-            // the pass behind has landed exactly where this one started, so jumping back shows no change
-            glide.snapTo(0f)
-        }
-    }
-
-    androidx.compose.ui.layout.Layout(
-        content = {
-            Text(
-                text = text,
-                style = style,
-                maxLines = 1,
-                softWrap = false,
-                color = color,
-                onTextLayout = { fullWidth = it.size.width },
-            )
-            // the next pass, only drawn while the title is cut and gliding
-            if (overflowing) {
-                Text(text = text, style = style, maxLines = 1, softWrap = false, color = color)
-            }
-        },
+    Text(
+        text = text,
+        style = style,
+        maxLines = 1,
+        softWrap = false,
+        color = color,
+        onTextLayout = { fullWidth = it.size.width },
         modifier = modifier
-            .clipToBounds()
-            .graphicsLayer { compositingStrategy = if (overflowing) CompositingStrategy.Offscreen else CompositingStrategy.Auto }
-            .drawWithContent {
-                drawContent()
-                if (!overflowing) return@drawWithContent
-                val fade = TitleScrollFade.toPx().coerceAtMost(size.width / 3f)
-                val edge = fade / size.width
-                // the edge it leaves by melts only while text is crossing it, so the title's first letters are crisp at rest
-                val travelled = glide.value
-                val leaving = (minOf(travelled, loopPx - travelled) / fade).coerceIn(0f, 1f)
-                val startAlpha = 1f - leaving
-                val rtl = layoutDirection == LayoutDirection.Rtl
-                drawRect(
-                    brush = Brush.horizontalGradient(
-                        0f to Color.Black.copy(alpha = if (rtl) 0f else startAlpha),
-                        edge to Color.Black,
-                        1f - edge to Color.Black,
-                        1f to Color.Black.copy(alpha = if (rtl) startAlpha else 0f),
-                    ),
-                    blendMode = BlendMode.DstIn,
-                )
-            },
-    ) { measurables, constraints ->
-        val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0, maxWidth = androidx.compose.ui.unit.Constraints.Infinity)) }
-        val first = placeables.first()
-        val width = first.width.coerceAtMost(constraints.maxWidth).coerceAtLeast(constraints.minWidth)
-        // toward the start: left on a left-to-right screen, right on a right-to-left one
-        val toStart = if (layoutDirection == LayoutDirection.Rtl) 1f else -1f
-        layout(width, first.height) {
-            if (width != shownWidth) shownWidth = width
-            // read while placing, so the glide moves the text without recomposing
-            first.placeRelativeWithLayer(0, 0) { translationX = toStart * glide.value }
-            placeables.getOrNull(1)?.placeRelativeWithLayer(0, 0) { translationX = toStart * (glide.value - loopPx) }
-        }
-    }
+            .trailingFade { shown -> fullWidth > shown + 0.5f }
+            .basicMarquee(iterations = 1, initialDelayMillis = 3000, velocity = 30.dp),
+    )
 }
 
 /** Shared with the lyrics page, so its repeat/like pair matches the player's exactly. */
