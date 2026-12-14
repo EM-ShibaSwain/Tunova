@@ -29,7 +29,6 @@ import com.mochyy.mochymusic.LocalAppContentObscured
 import com.mochyy.mochymusic.LocalPlayerConnection
 import com.mochyy.mochymusic.constants.CanvasThumbnailAnimationKey
 import com.mochyy.mochymusic.constants.CanvasWifiOnlyKey
-import com.mochyy.mochymusic.constants.DisableVideoAutoplayKey
 import com.mochyy.mochymusic.constants.PlayVideoBackgroundKey
 import com.mochyy.mochymusic.modules.skin.CoverMedia
 import com.mochyy.mochymusic.modules.skin.ModuleSkin
@@ -157,12 +156,12 @@ private fun MovingPictureLayer(model: Any, scale: ContentScale, tint: ColorFilte
 private fun rememberMediaKinds(media: List<CoverMedia>, songIsVideo: Boolean, dataSaving: Boolean): List<CoverMedia> {
     val videoCovers by rememberPreference(PlayVideoBackgroundKey, defaultValue = false)
     val animatedCovers by rememberPreference(CanvasThumbnailAnimationKey, defaultValue = true)
-    val videoAutoplayOff by rememberPreference(DisableVideoAutoplayKey, defaultValue = false)
-    return remember(media, songIsVideo, dataSaving, videoCovers, animatedCovers, videoAutoplayOff) {
+    return remember(media, songIsVideo, dataSaving, videoCovers, animatedCovers) {
         media
             .flatMap { item ->
                 if (item != CoverMedia.Auto) listOf(item)
-                else listOfNotNull(CoverMedia.Video.takeIf { videoCovers || (songIsVideo && !videoAutoplayOff) }, CoverMedia.Animated)
+                else listOfNotNull(CoverMedia.Video.takeIf { videoCovers }, CoverMedia.Animated)
+                // a music video never plays here on its own, "see video" opens it
             }
             .filter { item ->
                 when (item) {

@@ -124,7 +124,6 @@ import com.mochyy.mochymusic.constants.CanvasWifiOnlyKey
 import com.mochyy.mochymusic.constants.DisableBlurKey
 import com.mochyy.mochymusic.constants.ForceYtBackdropBlur1500Key
 import com.mochyy.mochymusic.constants.PlayVideoBackgroundKey
-import com.mochyy.mochymusic.constants.DisableVideoAutoplayKey
 import com.mochyy.mochymusic.constants.PlayerBackgroundStyle
 import com.mochyy.mochymusic.constants.PlayerCoverStyle
 import com.mochyy.mochymusic.constants.PlayerCoverZoomKey
@@ -451,7 +450,8 @@ fun MorphingCover(
     // the disc styles crop the cover into the disc, so the zoom is only for the squared and edge to edge ones
     val coverZoom = rememberPreference(PlayerCoverZoomKey, defaultValue = 1f).value
         .takeIf { !coverStyle.isDisc && !alternateStyle && it < 1f }
-    val disableVideoAutoplay = rememberPreference(DisableVideoAutoplayKey, defaultValue = false).value || dataSaving
+    // tunova never starts a music video on its own: the cover shows until "see video" is tapped, whatever was set before
+    val disableVideoAutoplay = true
     val currentMetadata by (playerConnection?.mediaMetadata ?: remember { kotlinx.coroutines.flow.MutableStateFlow(null) })
         .collectAsState()
     // a track that is a video itself plays that video here on its own, sogns only get one when the video background setting asks

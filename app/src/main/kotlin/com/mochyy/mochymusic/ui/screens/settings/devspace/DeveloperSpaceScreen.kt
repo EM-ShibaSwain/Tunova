@@ -23,7 +23,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,7 +42,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import com.mochyy.mochymusic.BuildConfig
 import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.ui.component.BlurDirection
@@ -64,12 +62,6 @@ private const val PickerOpenMs = 2600L
 
 @Composable
 fun DeveloperSpaceScreen(navController: NavController, initialPage: Int = 0) {
-    val stats by DevSpaceRepository.current.collectAsState()
-    val loading by DevSpaceRepository.loading.collectAsState()
-
-    // every open asks GitHub again; the playground page reuses what this fetched
-    LaunchedEffect(Unit) { DevSpaceRepository.refresh(BuildConfig.BUILD_TIME_MILLIS, force = true) }
-
     val pagerState = rememberPagerState(initialPage = initialPage.coerceIn(0, DevPeople.lastIndex)) { DevPeople.size }
     val scrollStates = DevPeople.map { rememberScrollState() }
     val scope = rememberCoroutineScope()
@@ -99,7 +91,6 @@ fun DeveloperSpaceScreen(navController: NavController, initialPage: Int = 0) {
         }
     }
     val glassState = remember { GlassState() }
-    val ready = stats != null || !loading
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         // glassRoot wraps the content only, the glass bar is a sibling or it crashes (see docs/notes/settings.md)
@@ -127,7 +118,6 @@ fun DeveloperSpaceScreen(navController: NavController, initialPage: Int = 0) {
                         alpha = 1f - 0.45f * offset
                     },
                 ) {
-                    PlaygroundCard(stats = stats, settled = ready, onClick = { navController.navigate(DevPlaygroundRoute) })
                     Spacer(Modifier.height(maxOf(160.dp, bottomInset + 140.dp)))
                 }
             }

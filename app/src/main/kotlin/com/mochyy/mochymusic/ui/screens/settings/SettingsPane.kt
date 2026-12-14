@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.ui.screens.settings.devspace.DevPlaygroundRoute
 import com.mochyy.mochymusic.ui.screens.settings.importsync.ImportSyncRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationsRoute
 import com.mochyy.mochymusic.ui.screens.settings.integrations.ScrobbleServiceRoute
@@ -70,7 +69,6 @@ val SettingsPaneRoutes = setOf(
     "import_tunemymusic",
     "import_progress",
     "youtube_sync",
-    DevPlaygroundRoute,
     com.mochyy.mochymusic.ui.screens.devices.SteeredSettingsRoute,
 )
 

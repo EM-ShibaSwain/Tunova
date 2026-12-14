@@ -527,7 +527,7 @@ val ShowAudioQualityBadgeKey = booleanPreferencesKey("show_audio_quality_badge")
 val ShowCommentButtonKey = booleanPreferencesKey("show_comment_button")
 val ShowPlayerBottomCardKey = booleanPreferencesKey("showPlayerBottomCard")
 val PlayVideoBackgroundKey = booleanPreferencesKey("playVideoBackground")
-// a track that is a YouTube video (from a video row or the Videos search tab) shows that video in the player
+// no longer read: tunova never autoplays a music video, its cover shows until "see video" is tapped (kept so old saved settings still load)
 val DisableVideoAutoplayKey = booleanPreferencesKey("disableVideoAutoplay")
 
 // how sharp youtube videos play; auto drops to a lower picture when the connection slows down instead of freezing

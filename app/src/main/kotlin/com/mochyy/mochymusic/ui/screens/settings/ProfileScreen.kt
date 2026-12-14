@@ -77,7 +77,6 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -168,7 +167,6 @@ import com.mochyy.mochymusic.ui.screens.recap.recapBarcodeCaption
 import com.mochyy.mochymusic.ui.screens.recap.recapBarcodePayload
 import com.mochyy.mochymusic.ui.screens.recap.recapDots
 import com.mochyy.mochymusic.ui.screens.recap.rememberRecapTime
-import com.mochyy.mochymusic.ui.screens.settings.devspace.DevPlaygroundRoute
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.IdCardAspect
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProfileIdCard
 import com.mochyy.mochymusic.ui.screens.update.rememberUpdateState
@@ -187,7 +185,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
@@ -901,16 +898,6 @@ fun ProfileScreen(navController: NavController) {
                         )
                         Spacer(Modifier.height(12.dp))
                         DeveloperCard(onClick = { zoomOutState.showAboutSheet(onOpenDevSpace = openDevSpace) })
-                        Spacer(Modifier.height(12.dp))
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            PlaygroundTile(
-                                onClick = { navController.navigate(DevPlaygroundRoute) },
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
                         Spacer(Modifier.height(180.dp))
                     }
                     },
@@ -1415,77 +1402,4 @@ private fun DeveloperCard(onClick: () -> Unit) {
             modifier = Modifier.weight(1f),
         )
     }
-}
-
-@Composable
-private fun PlaygroundTile(
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    Box(
-        modifier = modifier
-            .height(112.dp)
-            .tactilePressScale(interaction)
-            .clip(RoundedCornerShape(CardCornerDp))
-            .background(PageCard)
-            .drawWithCache {
-                val tri = buildRoundedPolygonPath(
-                    center = Offset(size.width * 0.88f, size.height * 0.24f),
-                    radius = size.height * 0.56f,
-                    sides = 3,
-                    rotationDeg = -22f,
-                    cornerRatio = 0.28f,
-                )
-                onDrawBehind {
-                    drawPath(tri, color = Color(0xFF282F37))
-                }
-            }
-            .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 16.dp),
-    ) {
-        Text(
-            text = stringResource(R.string.profile_developer_playground),
-            style = TextStyle(
-                fontFamily = InterFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                lineHeight = 19.sp,
-                letterSpacing = (-0.3).sp,
-                color = Color(0xFFEAEAEA),
-            ),
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.align(Alignment.BottomStart),
-        )
-    }
-}
-
-private fun buildRoundedPolygonPath(
-    center: Offset,
-    radius: Float,
-    sides: Int,
-    rotationDeg: Float = 0f,
-    cornerRatio: Float = 0.28f,
-): Path {
-    val baseRad = rotationDeg * (PI / 180.0)
-    val verts = Array(sides) { i ->
-        val angle = baseRad - PI / 2.0 + i * (2.0 * PI / sides)
-        Offset(center.x + (cos(angle) * radius).toFloat(), center.y + (sin(angle) * radius).toFloat())
-    }
-    return buildRoundedVertexPath(verts, cornerRatio)
-}
-
-private fun buildRoundedVertexPath(verts: Array<Offset>, cornerRatio: Float): Path = Path().apply {
-    val n = verts.size
-    for (i in 0 until n) {
-        val prev = verts[(i - 1 + n) % n]
-        val curr = verts[i]
-        val next = verts[(i + 1) % n]
-        val pIn = Offset(curr.x + (prev.x - curr.x) * cornerRatio, curr.y + (prev.y - curr.y) * cornerRatio)
-        val pOut = Offset(curr.x + (next.x - curr.x) * cornerRatio, curr.y + (next.y - curr.y) * cornerRatio)
-        if (i == 0) moveTo(pIn.x, pIn.y) else lineTo(pIn.x, pIn.y)
-        quadraticTo(curr.x, curr.y, pOut.x, pOut.y)
-    }
-    close()
 }

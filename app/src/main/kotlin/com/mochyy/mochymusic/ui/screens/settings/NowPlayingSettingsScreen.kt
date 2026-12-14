@@ -24,7 +24,6 @@ import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.CanvasBestQualityKey
 import com.mochyy.mochymusic.constants.CanvasThumbnailAnimationKey
 import com.mochyy.mochymusic.constants.CanvasWifiOnlyKey
-import com.mochyy.mochymusic.constants.DisableVideoAutoplayKey
 import com.mochyy.mochymusic.constants.KeepCanvasesKey
 import com.mochyy.mochymusic.constants.IslandLyricsLeadKey
 import com.mochyy.mochymusic.constants.NotificationLyricsKey
@@ -211,7 +210,6 @@ private fun lyricsItems(): List<SettingsItem> {
 private fun videoItems(): List<SettingsItem> {
     val (playVideoBackground, onPlayVideoBackgroundChange) = rememberPreference(PlayVideoBackgroundKey, defaultValue = false)
     val (lyricsSync, onLyricsSyncChange) = rememberPreference(YtVideoBackgroundLyricsSyncKey, defaultValue = true)
-    val (disableVideoAutoplay, onDisableVideoAutoplayChange) = rememberPreference(DisableVideoAutoplayKey, defaultValue = false)
     val (studioForVideos, onStudioForVideosChange) = rememberPreference(StudioForVideosKey, defaultValue = false)
     return listOf(
         switchItem(
@@ -231,13 +229,6 @@ private fun videoItems(): List<SettingsItem> {
             subOptionOf = playVideoBackground,
         ),
         videoQualityItem(),
-        switchItem(
-            key = "Disable auto-playing YouTube video",
-            title = stringResource(R.string.settings_disable_video_autoplay),
-            icon = painterResource(R.drawable.slow_motion_video),
-            checked = disableVideoAutoplay,
-            onCheckedChange = onDisableVideoAutoplayChange,
-        ),
         switchItem(
             key = "Studio version for music videos",
             title = stringResource(R.string.settings_studio_for_videos),

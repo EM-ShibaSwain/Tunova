@@ -23,7 +23,6 @@ import com.mochyy.mochymusic.constants.CrossmixModeKey
 import com.mochyy.mochymusic.constants.DataSaverKey
 import com.mochyy.mochymusic.constants.DataSaverMobileOnlyKey
 import com.mochyy.mochymusic.constants.DisableBlurKey
-import com.mochyy.mochymusic.constants.DisableVideoAutoplayKey
 import com.mochyy.mochymusic.constants.DontSkipOnFailureKey
 import com.mochyy.mochymusic.constants.DownloadQuality
 import com.mochyy.mochymusic.constants.DownloadQualityKey
@@ -400,7 +399,6 @@ internal object SafeAppSettings {
         Toggle("canvaswifionly", "canvas", "Canvas on Wi-Fi only", "Only stream animated covers over Wi-Fi", CanvasWifiOnlyKey, default = false),
         Toggle("canvasbestquality", "canvas", "Sharpest animated covers", "Prefer highest resolution motion covers", CanvasBestQualityKey, default = false),
         Toggle("youtubebackground", "video", "YouTube video background", "Show matching YouTube video behind the player", PlayVideoBackgroundKey, default = false),
-        Toggle("disablevideoautoplay", "video", "Disable video autoplay", "Keep music videos on cover art instead of autoplaying", DisableVideoAutoplayKey, default = false),
         Toggle("studioforvideos", "video", "Studio audio for music videos", "Prefer studio upload over music video audio", StudioForVideosKey, default = false),
         Choice(
             "videoquality", "video", "Video quality", "Preferred resolution for music videos", VideoQualityKey,
