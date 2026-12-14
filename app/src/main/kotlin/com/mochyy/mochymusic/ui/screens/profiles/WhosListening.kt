@@ -1,4 +1,4 @@
-            Profiles.mustPick(context) || (!picked && Profiles.profiles.value.size >= 2)// WhosListening.kt
+// WhosListening.kt
 
 package com.mochyy.mochymusic.ui.screens.profiles
 
