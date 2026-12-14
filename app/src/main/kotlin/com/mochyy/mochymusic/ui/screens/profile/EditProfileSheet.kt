@@ -1,4 +1,4 @@
-// edit profile, the username, picture and passcode the profile already has ready to change, built from the onboarding's own pieces so it reads like the profile step you filled in on day one
+// edit profile, the username and picture the profile already has ready to change, built from the onboarding's own pieces so it reads like the profile step you filled in on day one
 
 package com.mochyy.mochymusic.ui.screens.profile
 
@@ -49,9 +49,6 @@ import com.mochyy.mochymusic.ui.component.PopupSheetHandle
 import com.mochyy.mochymusic.ui.component.PopupSheetState
 import com.mochyy.mochymusic.ui.screens.setup.PhotoCropperContainer
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.Onb
-import com.mochyy.mochymusic.ui.screens.profiles.PasscodeChange
-import com.mochyy.mochymusic.ui.screens.profiles.showBackupQuestionSheet
-import com.mochyy.mochymusic.ui.screens.profiles.showPasscodeSheet
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnbButton
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnbButtonStyle
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.OnbTextField
@@ -134,31 +131,7 @@ private fun EditProfileContent(currentName: String, currentPhoto: Any?, profileI
             Text(stringResource(R.string.profile_picture_label), color = Onb.Muted, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(12.dp))
             EditablePhoto(photo = cropped ?: currentPhoto, onClick = ::pickPhoto)
-            if (profile != null) {
-                Spacer(Modifier.height(24.dp))
-                PasscodeButtons(profile, popup)
-            }
         }
-    }
-}
-
-// "Set passcode" under the picture, or change, remove and the backup question once there is one
-@Composable
-private fun PasscodeButtons(profile: MochyProfile, popup: PopupSheetState) {
-    Text(stringResource(R.string.profiles_passcode), color = Onb.Muted, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-    Spacer(Modifier.height(12.dp))
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (!profile.hasPasscode) {
-            OnbButton(stringResource(R.string.profiles_set_passcode), onClick = { popup.showPasscodeSheet(profile.id, PasscodeChange.Set) }, style = OnbButtonStyle.Secondary)
-            return@Column
-        }
-        OnbButton(stringResource(R.string.profiles_change_passcode), onClick = { popup.showPasscodeSheet(profile.id, PasscodeChange.Change) }, style = OnbButtonStyle.Secondary)
-        OnbButton(
-            stringResource(if (profile.hasBackupQuestion) R.string.profiles_change_backup_question else R.string.profiles_add_backup_question),
-            onClick = { popup.showBackupQuestionSheet(profile.id) },
-            style = OnbButtonStyle.Secondary,
-        )
-        OnbButton(stringResource(R.string.profiles_remove_passcode), onClick = { popup.showPasscodeSheet(profile.id, PasscodeChange.Remove) }, style = OnbButtonStyle.Secondary)
     }
 }
 

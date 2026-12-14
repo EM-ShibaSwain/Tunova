@@ -84,7 +84,8 @@ import com.mochyy.mochymusic.viewmodels.TransferViewModel
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-private enum class AfterUnlock { Switch, Edit }
+// what a tap on a profile row does
+private enum class ProfileTap { Switch, Edit }
 
 // the profile sheet, everyone on this phone with edit, delete and export pills under each and create new profile, every secondary action pushes a new frame onto the same popup stack so the profile sheet recedes behind it insted of being replaced or killed and comes right back forward when dismissed
 @Composable
@@ -115,29 +116,11 @@ internal fun ProfilesSheetContent(
         )
     }
 
-    fun after(profile: MochyProfile, then: AfterUnlock) = when (then) {
-        AfterUnlock.Switch -> switchTo(profile)
-        AfterUnlock.Edit -> openEdit(profile)
+    fun after(profile: MochyProfile, then: ProfileTap) = when (then) {
+        ProfileTap.Switch -> switchTo(profile)
+        ProfileTap.Edit -> openEdit(profile)
     }
 
-    fun openUnlock(profile: MochyProfile, then: AfterUnlock) {
-        var sheet: PopupSheetHandle? = null
-        sheet = popup.showWithHandle(fullBleed = true, surface = Onb.Page) {
-            UnlockSheetContent(
-                profileId = profile.id,
-                onUnlocked = { unlocked ->
-                    sheet?.dismiss()
-                    after(unlocked, then)
-                },
-                onCancel = { sheet?.dismiss() },
-            )
-        }
-    }
-
-    // the open profile was already unlocked to get here, anyone else asks for their passcode first
-    fun guarded(profile: MochyProfile, then: AfterUnlock) {
-        if (profile.id != activeId && profile.hasPasscode) openUnlock(profile, then) else after(profile, then)
-    }
 
     fun openDelete(profile: MochyProfile) {
         var sheet: PopupSheetHandle? = null
@@ -187,7 +170,7 @@ internal fun ProfilesSheetContent(
                         creating = true
                         sheet?.setLocked(true)
                         scope.launch {
-                            ProfileActions.createAndOpen(context, made.name, made.photo, made.passcode, player)
+                            ProfileActions.createAndOpen(context, made.name, made.photo, player)
                         }
                     },
                 )
@@ -226,7 +209,7 @@ internal fun ProfilesSheetContent(
                         profile = profile,
                         photo = livePhoto,
                         busy = busy == profile.id,
-                        onClick = if (open || busy != null) null else ({ guarded(profile, AfterUnlock.Switch) }),
+                        onClick = if (open || busy != null) null else ({ after(profile, ProfileTap.Switch) }),
                         modifier = if (open) {
                             Modifier
                                 .onPlaced { controller.rowCoords = it }
@@ -236,7 +219,7 @@ internal fun ProfilesSheetContent(
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         IconPill(R.drawable.edit, stringResource(R.string.profiles_edit_cd), enabled = busy == null) {
-                            guarded(profile, AfterUnlock.Edit)
+                            after(profile, ProfileTap.Edit)
                         }
                         IconPill(R.drawable.delete, stringResource(R.string.profiles_delete_cd), tint = OnbError, enabled = busy == null) {
                             openDelete(profile)
@@ -252,58 +235,6 @@ internal fun ProfilesSheetContent(
             onClick = ::openCreate,
             enabled = busy == null,
         )
-    }
-}
-
-@Composable
-internal fun UnlockSheetContent(
-    profileId: String,
-    onUnlocked: (MochyProfile) -> Unit,
-    onCancel: () -> Unit,
-) {
-    val profiles by Profiles.profiles.collectAsState()
-    val profile = profiles.firstOrNull { it.id == profileId } ?: return
-    var forgot by remember { mutableStateOf(false) }
-
-    BackHandler(enabled = forgot) { forgot = false }
-
-    AnimatedContent(
-        targetState = forgot,
-        transitionSpec = {
-            val forward = targetState
-            (slideInHorizontally(tween(360, easing = Emphasized)) { if (forward) it / 3 else -it / 3 } + fadeIn(tween(260))) togetherWith
-                (slideOutHorizontally(tween(360, easing = Emphasized)) { if (forward) -it / 4 else it / 4 } + fadeOut(tween(180)))
-        },
-        label = "unlockSheetPage",
-        modifier = Modifier
-            .fillMaxWidth()
-            .windowInsetsPadding(WindowInsets.navigationBars.exclude(WindowInsets.ime)),
-    ) { isForgot ->
-        if (!isForgot) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(top = sheetHandleRoom() + 12.dp, bottom = 22.dp)
-                    .padding(horizontal = 22.dp),
-            ) {
-                PasscodeEntry(
-                    profile = profile,
-                    onUnlocked = { onUnlocked(profile) },
-                    onForgot = { forgot = true },
-                )
-                Spacer(Modifier.height(16.dp))
-                ProfilePill(stringResource(R.string.profiles_cancel), onClick = onCancel)
-            }
-        } else {
-            ForgotPasscodePage(
-                profile = profile,
-                top = sheetHandleRoom() + 12.dp,
-                horizontalPadding = 22.dp,
-                applyImePadding = false,
-                onAnswered = { Profiles.byId(profile.id)?.let(onUnlocked) },
-            )
-        }
     }
 }
 
@@ -341,15 +272,6 @@ internal fun ProfileRowFace(profile: MochyProfile, modifier: Modifier = Modifier
                 letterSpacing = 0.6.sp,
                 maxLines = 1,
             )
-        }
-        if (profile.hasPasscode) {
-            Icon(
-                painterResource(R.drawable.lock),
-                contentDescription = stringResource(R.string.profiles_locked_cd),
-                tint = Onb.Muted,
-                modifier = Modifier.size(16.dp),
-            )
-            Spacer(Modifier.width(12.dp))
         }
         Box(Modifier.width(22.dp).fillMaxHeight().background(Color(0xFF4F4F4F)))
     }

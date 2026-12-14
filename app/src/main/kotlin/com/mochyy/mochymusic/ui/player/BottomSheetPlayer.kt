@@ -721,6 +721,11 @@ private fun PlayerSheet(
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val screenWidth = maxWidth
         val screenHeight = maxHeight
+        // the card deck rises off the swipe-home bar into the empty space under the play buttons, the controls and cover stay where they are; it stops short of the buttons so the chevron above it still fits
+        val deckLift = minOf(
+            playerDeckLift(),
+            ((screenHeight * 0.19f - 37.dp - PlayerDeckHeight + TransportGapAboveRow + controlsDrawShift) / 2f - DeckMinGapBelowButtons).coerceAtLeast(0.dp),
+        )
         val studioStatusTop = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
         androidx.compose.runtime.SideEffect {
             studioParts.width = with(density) { screenWidth.toPx() }
@@ -1339,7 +1344,6 @@ private fun PlayerSheet(
 
             com.mochyy.mochymusic.ui.utils.OwnScope {
             if ((showDeck || (barLifted && showPlayerBottomCard)) && deckMounted) {
-                val deckLift = playerDeckLift()
                 PlayerBottomCardStack(
                     glassState = morphingGlassState,
                     progressProvider = progressProvider,
@@ -1406,7 +1410,7 @@ private fun PlayerSheet(
             // the transport row sits centred betwen the seek bar and the card, measured against where the bar is drawn and reading the nav bar only when there's no card, or it recomposed the whole player through the bar's hide animation
             val belowControls = when {
                 showVolumeBar -> flagshipBarFootprint()
-                showPlayerBottomCard -> PlayerDeckHeight + playerDeckLift()
+                showPlayerBottomCard -> PlayerDeckHeight
                 else -> WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 8.dp
             }
             val transportGap = (screenHeight * 0.19f - 37.dp - belowControls + TransportGapAboveRow + controlsDrawShift) / 2f
@@ -1419,7 +1423,8 @@ private fun PlayerSheet(
             // how far the editor's hold may move the controls, and pull the card taller
             androidx.compose.runtime.SideEffect {
                 layoutTweaks.setLimits(
-                    roomAboveBar = (gapAboveButtons + gapBelowButtons) / 2f,
+                    // the raised deck takes some of the room under the buttons, so the editor can't push the controls into it
+                    roomAboveBar = (gapAboveButtons + gapBelowButtons - if (showPlayerBottomCard) deckLift else 0.dp) / 2f,
                     screenHeightPx = with(density) { screenHeight.toPx() },
                     density = density,
                     controlsMovable = !isTurntable,

@@ -423,15 +423,6 @@ private fun FlyingCard(controller: ProfileSheetController, origin: OriginHolder)
                     maxLines = 1,
                 )
             }
-            if (active?.hasPasscode == true) {
-                Icon(
-                    painterResource(R.drawable.lock),
-                    contentDescription = null,
-                    tint = Onb.Muted,
-                    modifier = Modifier.size(16.dp),
-                )
-                Spacer(Modifier.width(12.dp))
-            }
             Spacer(Modifier.width(22.dp))
         }
     }

@@ -5278,7 +5278,8 @@ class MusicService :
     override fun onBind(intent: Intent?) = super.onBind(intent) ?: binder
 
     override fun onTaskRemoved(rootIntent: Intent?) {
-        if (dataStore.get(StopPlaybackOnTaskRemovedKey, false)) {
+        // on unless someone turned it off: swiping tunova away from recent apps stops the music
+        if (dataStore.get(StopPlaybackOnTaskRemovedKey, true)) {
             player.stop()
             stopSelf()
         } else if (!player.isPlaying) {

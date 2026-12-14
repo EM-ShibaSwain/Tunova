@@ -78,7 +78,6 @@ import com.mochyy.mochymusic.lyrics.LyricsUtils
 import com.mochyy.mochymusic.ui.component.GlassState
 import com.mochyy.mochymusic.viewmodels.LyricsScreenViewModel
 import kotlinx.coroutines.launch
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** The card's visible height. Its body carries on below the screen edge - see [BottomBleed]. */
@@ -91,8 +90,11 @@ internal val PeekOffset = 7.dp
 /** The whole deck's height on screen: the card plus the back card peeking over it. */
 internal val PlayerDeckHeight = PlayerCardHeight + PeekOffset
 
-// a few dp of air between the phone's swipe-home bar and the cards
-private val DeckLiftGap = 4.dp
+// room between the phone's swipe-home bar and the cards
+private val DeckLiftGap = 16.dp
+
+// the least room left between the play buttons and the raised deck, the chevron above the deck sits in it
+internal val DeckMinGapBelowButtons = 24.dp
 
 /** How far the deck sits above the screen's bottom edge: clear of the swipe-home bar (or the nav buttons), so swiping home never starts on a card. Its body still runs down off the screen. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -191,6 +193,8 @@ internal fun PlayerBottomCardStack(
     }
 
     val flipDistancePx = with(density) { FlipDistance.toPx() }
+    // the strip of the back card that shows above the front one, a little taller so a finger can hit it
+    val peekTapPx = with(density) { (PeekOffset + 8.dp).toPx() }
 
     // how far the queue card is in front, pulled forward while lyrics are open and back while the queue is, so the deck always offers the page that isn't showing
     fun queueFrontness(): Float {
@@ -205,6 +209,20 @@ internal fun PlayerBottomCardStack(
         { growthProvider() * (1f - queueFrontness()).coerceIn(0f, 1f) }
     }
     val queueGrowth: () -> Float = remember { { 0f } }
+
+    // whichever card is in front not the flip alone, with a page open the deck reorders itself and the card on top is the one to open
+    fun frontPage(): PlayerPage = if (queueFrontness() >= 0.5f) PlayerPage.QUEUE else PlayerPage.LYRICS
+
+    // swaps lyrics and queue in the deck with the same spring the old swipe used
+    fun flipDeck() {
+        deck.frontIndex = 1 - deck.frontIndex
+        scope.launch {
+            deck.flip.animateTo(
+                targetValue = deck.frontIndex.toFloat(),
+                animationSpec = spring(dampingRatio = 0.78f, stiffness = 340f),
+            )
+        }
+    }
 
     // only the order is decided in composition and it changes once per flip, everything that moves is read in layers below so the deck doesnt recompose while it animates
     val queueOnTop by remember { derivedStateOf { queueFrontness() >= 0.5f } }
@@ -289,39 +307,22 @@ internal fun PlayerBottomCardStack(
                             change.consume()
                             velocityTracker.addPosition(change.uptimeMillis, change.position)
                             dragAccum += -dy
-                            val frac = (abs(dragAccum) / flipDistancePx).coerceIn(0f, 1f)
-                            val target = if (deck.frontIndex == 0) frac else 1f - frac
-                            scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) { deck.flip.snapTo(target) }
                         }
                     }
 
+                    // a swipe up opens the card in front, the way the chevron above the deck points; a short or slow drag does nothing
                     if (claimed) {
                         val velPx = -velocityTracker.calculateVelocity().y
-                        val velProgress = (velPx / flipDistancePx.coerceAtLeast(1f)).coerceIn(-6f, 6f)
-                        val shouldFlip = abs(dragAccum) >= flipDistancePx * 0.35f || velProgress > 1.8f
-                        val prevFront = deck.frontIndex
-                        if (shouldFlip) {
-                            deck.frontIndex = 1 - deck.frontIndex
-                        }
-                        val signedVel = if (prevFront == 0) velProgress else -velProgress
-                        scope.launch {
-                            deck.flip.animateTo(
-                                targetValue = deck.frontIndex.toFloat(),
-                                initialVelocity = signedVel,
-                                animationSpec = spring(
-                                    dampingRatio = 0.78f,
-                                    stiffness = 340f,
-                                ),
-                            )
-                        }
+                        val velProgress = velPx / flipDistancePx.coerceAtLeast(1f)
+                        if (dragAccum >= flipDistancePx * 0.35f || velProgress > 1.8f) onOpen(frontPage())
                     }
                 }
             }
             .pointerInput(onLongPress) {
                 detectTapGestures(
                     onLongPress = { onLongPress() },
-                    // whichever card is in front not the flip alone, with a page open the deck reorders itself and tapping the card on top has to open that card
-                    onTap = { onOpen(if (queueFrontness() >= 0.5f) PlayerPage.QUEUE else PlayerPage.LYRICS) },
+                    // a tap on the strip of the card peeking behind swaps the two cards, anywhere else opens the card in front
+                    onTap = { at -> if (at.y < peekTapPx) flipDeck() else onOpen(frontPage()) },
                 )
             }
     ) {

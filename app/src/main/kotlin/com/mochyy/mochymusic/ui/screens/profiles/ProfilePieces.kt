@@ -49,9 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.profiles.LockCheck
 import com.mochyy.mochymusic.profiles.MochyProfile
-import com.mochyy.mochymusic.profiles.ProfileLock
 import com.mochyy.mochymusic.ui.component.CodeBoxes
 import com.mochyy.mochymusic.ui.component.RemoteFocus
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.Onb
@@ -155,119 +153,4 @@ internal fun ProfilePill(text: String, onClick: () -> Unit, modifier: Modifier =
     ) {
         Text(text, color = textColor, fontSize = 13.sp, fontWeight = FontWeight.Bold)
     }
-}
-
-// enter passcode for a profile, six boxes that check themselves once full, a wrong code shakes and clears, too many wrong ones make it wait, and on forgot adds the backup question link
-@Composable
-internal fun PasscodeEntry(
-    profile: MochyProfile,
-    onUnlocked: () -> Unit,
-    modifier: Modifier = Modifier,
-    title: String = stringResource(R.string.profiles_enter_passcode),
-    onForgot: (() -> Unit)? = null,
-    header: Boolean = true,
-) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val focus = remember { FocusRequester() }
-    val keyboard = LocalSoftwareKeyboardController.current
-    val shake = remember { Animatable(0f) }
-    var code by remember { mutableStateOf("") }
-    var checking by remember { mutableStateOf(false) }
-    var triesLeft by remember { mutableStateOf<Int?>(null) }
-    var waitUntil by remember { mutableLongStateOf(profile.lockedUntil) }
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    val waiting = waitUntil > now
-
-    LaunchedEffect(Unit) {
-        delay(120)
-        runCatching { focus.requestFocus() }
-        keyboard?.show()
-    }
-    // the wait counts down on screen, and the boxes open again when it's over
-    LaunchedEffect(waitUntil) {
-        while (waitUntil > System.currentTimeMillis()) {
-            now = System.currentTimeMillis()
-            delay(500)
-        }
-        now = System.currentTimeMillis()
-    }
-
-    fun check(typed: String) {
-        checking = true
-        scope.launch {
-            when (val result = ProfileLock.checkPasscode(context, profile.id, typed)) {
-                LockCheck.Right -> {
-                    keyboard?.hide()
-                    onUnlocked()
-                }
-                is LockCheck.Wrong -> {
-                    triesLeft = result.triesLeft
-                    code = ""
-                    shake.snapTo(0f)
-                    shake.animateTo(1f, tween(420))
-                }
-                is LockCheck.Waiting -> {
-                    code = ""
-                    waitUntil = result.untilMillis
-                    now = System.currentTimeMillis()
-                }
-            }
-            checking = false
-        }
-    }
-
-    Column(modifier = modifier.fillMaxWidth()) {
-        if (header) {
-            ProfileCircle(profile, size = 62.dp)
-            Spacer(Modifier.height(20.dp))
-            ProfileTitle(title)
-            Spacer(Modifier.height(18.dp))
-        }
-        CodeBoxes(
-            code = code,
-            focus = focus,
-            masked = true,
-            splitAfter = 3,
-            boxColor = ProfileLook.CodeBox,
-            enabled = !checking && !waiting,
-            modifier = Modifier.graphicsLayer {
-                // a quick side to side that dies down, like a head shaking no
-                val t = shake.value
-                translationX = if (t in 0.001f..0.999f) sin(t * 6f * Math.PI.toFloat()) * (1f - t) * 14.dp.toPx() else 0f
-            },
-            onCode = { typed ->
-                code = typed
-                if (typed.length == ProfileLock.PasscodeLength) check(typed)
-            },
-        )
-        Spacer(Modifier.height(14.dp))
-        val note = when {
-            waiting -> stringResource(R.string.profiles_wait, waitText((waitUntil - now).coerceAtLeast(0L)))
-            triesLeft != null -> pluralStringResource(R.plurals.profiles_wrong_passcode, triesLeft ?: 0, triesLeft ?: 0)
-            else -> null
-        }
-        Text(note.orEmpty(), color = OnbError, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.heightIn(min = 18.dp))
-        if (onForgot != null && profile.hasBackupQuestion) {
-            Spacer(Modifier.height(10.dp))
-            Text(
-                stringResource(R.string.profiles_forgot),
-                color = Onb.Subtitle,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .clip(CircleShape)
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = RemoteFocus, onClick = onForgot)
-                    .padding(vertical = 6.dp),
-            )
-        }
-    }
-}
-
-// "1:05", or "40 s" under a minute
-@Composable
-private fun waitText(millis: Long): String {
-    val seconds = ((millis + 999) / 1000).toInt()
-    return if (seconds < 60) pluralStringResource(R.plurals.profiles_seconds, seconds, seconds)
-    else "%d:%02d".format(seconds / 60, seconds % 60)
 }

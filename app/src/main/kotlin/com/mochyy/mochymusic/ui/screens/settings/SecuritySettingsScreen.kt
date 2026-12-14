@@ -1,4 +1,4 @@
-// settings > security & privacy: the passcode lock, hiding from screenshots, blocking audio recording, allowing http and unverified script modules, all off until turned on
+// settings > security & privacy: hiding from screenshots, blocking audio recording, allowing http and unverified script modules, all off until turned on
 
 package com.mochyy.mochymusic.ui.screens.settings
 
@@ -24,14 +24,10 @@ import com.mochyy.mochymusic.constants.DisableScreenshotKey
 import com.mochyy.mochymusic.constants.AllowHttpKey
 import com.mochyy.mochymusic.constants.AllowLocalNetworkKey
 import com.mochyy.mochymusic.modules.security.UnverifiedCode
-import com.mochyy.mochymusic.profiles.Profiles
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.SettingsItem
 import com.mochyy.mochymusic.ui.component.SubSettingsScaffold
 import com.mochyy.mochymusic.ui.component.SubSettingsSearchBar
-import com.mochyy.mochymusic.ui.screens.profiles.PasscodeChange
-import com.mochyy.mochymusic.ui.screens.profiles.showBackupQuestionSheet
-import com.mochyy.mochymusic.ui.screens.profiles.showPasscodeSheet
 import com.mochyy.mochymusic.ui.screens.settings.modules.showAllowUnverifiedSheet
 import com.mochyy.mochymusic.utils.rememberPreference
 
@@ -46,7 +42,6 @@ fun SecuritySettingsScreen(navController: NavController) {
         onBack = { navController.navigateUp() },
         searchBar = { SubSettingsSearchBar(query = query, onQueryChange = { query = it }) },
     ) {
-        SettingsSection(stringResource(R.string.security_section_lock), lockItems().matching(query))
         SettingsSection(stringResource(R.string.security_section_privacy), privacyItems().matching(query))
         SettingsSection(stringResource(R.string.security_section_network), networkItems().matching(query))
         SettingsSection(stringResource(R.string.security_section_modules), moduleItems().matching(query))
@@ -54,41 +49,6 @@ fun SecuritySettingsScreen(navController: NavController) {
     }
 }
 
-// the same passcode a profile has, so it locks mochy at start through the who's listening screen
-@Composable
-private fun lockItems(): List<SettingsItem> {
-    val overlay = LocalZoomOutOverlayState.current
-    val profiles by Profiles.profiles.collectAsState()
-    val activeId by Profiles.activeId.collectAsState()
-    val active = profiles.firstOrNull { it.id == activeId } ?: return emptyList()
-    val locked = active.hasPasscode
-    return listOf(
-        switchItem(
-            key = "Passcode lock",
-            title = stringResource(R.string.security_passcode_lock),
-            icon = painterResource(R.drawable.lock),
-            checked = locked,
-            // the switch only moves once the sheet has set or removed the passcode
-            onCheckedChange = { on -> overlay.showPasscodeSheet(active.id, if (on) PasscodeChange.Set else PasscodeChange.Remove) },
-        ),
-        linkItem(
-            key = "Change passcode",
-            title = stringResource(R.string.profiles_change_passcode),
-            icon = painterResource(R.drawable.key),
-            onClick = { overlay.showPasscodeSheet(active.id, PasscodeChange.Change) },
-            visible = locked,
-            isSubOption = true,
-        ),
-        linkItem(
-            key = "Backup question",
-            title = stringResource(if (active.hasBackupQuestion) R.string.profiles_change_backup_question else R.string.profiles_add_backup_question),
-            icon = painterResource(R.drawable.info),
-            onClick = { overlay.showBackupQuestionSheet(active.id) },
-            visible = locked,
-            isSubOption = true,
-        ),
-    )
-}
 
 @Composable
 private fun privacyItems(): List<SettingsItem> {

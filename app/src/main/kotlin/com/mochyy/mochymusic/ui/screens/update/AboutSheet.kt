@@ -92,13 +92,6 @@ private val LicenseParagraphSplit = Regex("\\r?\\n\\r?\\n")
 private val Licenses =
     listOf(
         LicenseEntry(
-            tag = "GPL-3.0 · Offline",
-            title = "Mochy Music · GNU General Public License v3.0",
-            subtitle = "Free and open source software, full license bundled offline",
-            url = "$GithubRepoUrl/blob/main/LICENSE",
-            assetPath = Gpl3Asset,
-        ),
-        LicenseEntry(
             tag = "Offline",
             title = "Third-party notices & source links",
             subtitle = "Bundled copyrights, MIT/ISC/BSD notices and upstream repos",
@@ -243,6 +236,14 @@ private val Licenses =
             subtitle = "by Jaakko Pasanen · headphone correction profiles",
             url = "https://github.com/jaakkopasanen/AutoEq/blob/master/LICENSE",
         ),
+        // tunova's own license, last in the list
+        LicenseEntry(
+            tag = "GPL-3.0 · Offline",
+            title = "GNU General Public License v3.0",
+            subtitle = "Read the full GPL-3.0 license offline",
+            url = "https://www.gnu.org/licenses/gpl-3.0.html",
+            assetPath = Gpl3Asset,
+        ),
     )
 
 // github redirects username.png straight to the user's current avatar without counting against the api rate limit
@@ -269,7 +270,7 @@ fun PopupSheetState.showAboutSheet() {
         LaunchedEffect(page) { fade.animateTo(1f, tween(220)) }
         Column(Modifier.fillMaxWidth().weight(1f, fill = false).graphicsLayer { alpha = fade.value }) {
             when (page) {
-                AboutPage.Main -> AboutSheetContent(onOpenLicenses = { open(AboutPage.LicenseList) }, onOpenLicense = open)
+                AboutPage.Main -> AboutSheetContent(onOpenLicenses = { open(AboutPage.LicenseList) })
                 AboutPage.LicenseList -> LicenseSheetContent(onBack = back, onOpenLicense = open)
                 is AboutPage.LicenseText -> LicenseTextSheetContent(
                     tag = page.tag,
@@ -304,7 +305,7 @@ private fun SheetBackRow(label: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun ColumnScope.AboutSheetContent(onOpenLicenses: () -> Unit, onOpenLicense: (AboutPage) -> Unit) {
+private fun ColumnScope.AboutSheetContent(onOpenLicenses: () -> Unit) {
     val context = LocalContext.current
     val installed = shortVersion(BuildConfig.VERSION_NAME)
     val scrollState = rememberScrollState()
@@ -437,34 +438,11 @@ private fun ColumnScope.AboutSheetContent(onOpenLicenses: () -> Unit, onOpenLice
             Spacer(Modifier.height(18.dp))
             SectionHeader(stringResource(R.string.about_license))
             Spacer(Modifier.height(8.dp))
-            val offlineGplTitle = stringResource(R.string.about_license_offline_title)
-            val offlineGplEntry =
-                LicenseEntry(
-                    tag = "GPL-3.0",
-                    title = offlineGplTitle,
-                    subtitle = stringResource(R.string.about_license_offline_subtitle),
-                    url = "$GithubRepoUrl/blob/main/LICENSE",
-                    assetPath = Gpl3Asset,
-                )
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                LicenseCard(
-                    entry = offlineGplEntry,
-                    onClick = {
-                        onOpenLicense(
-                            AboutPage.LicenseText(
-                                tag = offlineGplEntry.tag,
-                                title = offlineGplTitle,
-                                assetPath = Gpl3Asset,
-                                url = offlineGplEntry.url,
-                            ),
-                        )
-                    },
-                )
-                AboutCardButton(
-                    text = stringResource(R.string.about_more_license),
-                    onClick = onOpenLicenses,
-                )
-            }
+            // the gpl and every other license live in the list this opens, inside the same sheet
+            AboutCardButton(
+                text = stringResource(R.string.about_more_license),
+                onClick = onOpenLicenses,
+            )
 
             Spacer(Modifier.height(8.dp))
         }

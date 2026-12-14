@@ -1205,12 +1205,15 @@ private fun parseVersionDisplay(raw: String): VersionDisplay {
     val channelRaw = token.substringAfter('-', "").trim().ifEmpty {
         when {
             raw.contains("alpha", ignoreCase = true) -> "Alpha"
+            raw.contains("beta", ignoreCase = true) -> "Beta"
             raw.contains("rc", ignoreCase = true) -> "RC"
-            else -> "Beta"
+            // a plain version number like 2.0.1 is a stable release
+            else -> "Stable"
         }
     }
     val channel = channelRaw.replaceFirstChar { it.uppercase() }
-    return VersionDisplay(major = major, headline = "$major $channel", semver = numeric)
+    // reads "v2.0.1 Stable": the full version big, the channel small beside it
+    return VersionDisplay(major = major, headline = "v$numeric", semver = channel)
 }
 
 @Composable
@@ -1300,7 +1303,7 @@ private fun VersionCard(
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = "/${version.semver}",
+                        text = version.semver,
                         style = TextStyle(
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.Normal,

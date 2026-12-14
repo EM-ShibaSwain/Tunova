@@ -423,7 +423,7 @@ internal object SafeAppSettings {
         Toggle("mixwithotherapps", "playback", "Play alongside other apps", "Don't pause when other apps play sound", MixWithOtherAppsKey, default = false),
         Toggle("resumeonbluetooth", "playback", "Resume on Bluetooth", "Auto-play when headphones connect", ResumeOnBluetoothConnectKey, default = false),
         Toggle("pauseonmute", "playback", "Pause when muted", "Pause music when media volume hits zero", PauseOnMute, default = false),
-        Toggle("keepplayingwhenclosed", "playback", "Keep playing when closed", "Continue playback after swiping app away", StopPlaybackOnTaskRemovedKey, default = false, inverted = true),
+        Toggle("keepplayingwhenclosed", "playback", "Keep playing when closed", "Continue playback after swiping app away", StopPlaybackOnTaskRemovedKey, default = true, inverted = true),
         Toggle("dontskiponfailure", "playback", "Don't skip on failure", "Stay on track instead of skipping failed streams", DontSkipOnFailureKey, default = false),
         Toggle("keepscreenon", "playback", "Keep screen on", "Prevent sleep while the player is open", KeepScreenOn, default = false),
         Choice(

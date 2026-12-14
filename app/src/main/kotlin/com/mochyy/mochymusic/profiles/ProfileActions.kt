@@ -29,12 +29,12 @@ object ProfileActions {
     }
 
     /** adds someone new with nothing in it yet, and opens them; setup greets them like a fresh install */
-    suspend fun createAndOpen(context: Context, name: String, photo: Uri?, passcode: String?, player: MusicService?) = withContext(NonCancellable) {
+    suspend fun createAndOpen(context: Context, name: String, photo: Uri?, player: MusicService?) = withContext(NonCancellable) {
         val app = context.applicationContext
         val fresh = Profiles.newProfile(name, avatarPath = null)
         val avatar = photo?.let { copyAvatar(app, fresh.id, it) }
         // its own settings don't exist yet, so the name and picture are written into them when it first opens
-        Profiles.add(app, fresh.copy(avatarPath = avatar, passcode = passcode?.let { ProfileLock.hash(it) }, identityPending = true))
+        Profiles.add(app, fresh.copy(avatarPath = avatar, identityPending = true))
         ProfileSwap.request(app, from = Profiles.activeId.value, to = fresh.id, drop = false)
         restart(app, player)
     }
@@ -57,21 +57,7 @@ object ProfileActions {
             fresh.id
         }
         ProfileSwap.request(app, from = id, to = target, drop = true, externalLeftovers = songs)
-        restart(app, player, skipPicker = Profiles.byId(target)?.hasPasscode != true)
-    }
-
-    /** sets, changes or (with null) removes a profile's passcode; the backup question only matters while there is one */
-    suspend fun setPasscode(context: Context, id: String, passcode: String?) {
-        val hashed = passcode?.let { ProfileLock.hash(it) }
-        Profiles.update(context.applicationContext, id) {
-            if (hashed == null) it.copy(passcode = null, question = null, answer = null, failedTries = 0, lockedUntil = 0L)
-            else it.copy(passcode = hashed, failedTries = 0, lockedUntil = 0L)
-        }
-    }
-
-    suspend fun setBackupQuestion(context: Context, id: String, question: String, answer: String) {
-        val hashed = ProfileLock.hash(ProfileLock.normalizeAnswer(answer))
-        Profiles.update(context.applicationContext, id) { it.copy(question = question.trim(), answer = hashed) }
+        restart(app, player, skipPicker = true)
     }
 
     /** a closed profile's new name or picture, kept here until its own settings are open to take them */

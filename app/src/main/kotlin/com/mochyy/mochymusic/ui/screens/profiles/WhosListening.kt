@@ -1,4 +1,4 @@
-// WhosListening.kt
+            Profiles.mustPick(context) || (!picked && Profiles.profiles.value.size >= 2)// WhosListening.kt
 
 package com.mochyy.mochymusic.ui.screens.profiles
 
@@ -105,8 +105,7 @@ object ProfileGate {
     fun needed(context: Context): Boolean = needed ?: synchronized(this) {
         needed ?: run {
             val picked = Profiles.takePickedBeforeRestart(context)
-            // a passcode locks mochy on every start, even when it's the only profile
-            Profiles.mustPick(context) || (!picked && (Profiles.profiles.value.size >= 2 || Profiles.active()?.hasPasscode == true))
+            Profiles.mustPick(context) || (!picked && Profiles.profiles.value.size >= 2)
         }.also { needed = it }
     }
 
@@ -119,9 +118,7 @@ object ProfileGate {
 private sealed interface WhoPage {
     val depth: Int
     data object Pick : WhoPage { override val depth = 0 }
-    data class Unlock(val id: String) : WhoPage { override val depth = 1 }
     data object Create : WhoPage { override val depth = 1 }
-    data class Forgot(val id: String) : WhoPage { override val depth = 2 }
 }
 
 private const val RevealTotalMillis = 760
@@ -142,11 +139,7 @@ fun WhosListening(onDone: () -> Unit) {
     val launchIntro = LocalLaunchIntro.current
     val profiles by Profiles.profiles.collectAsState()
     val activeId by Profiles.activeId.collectAsState()
-    // the only profile, locked, goes straight to its passcode instead of a row of one circle
-    var page by remember {
-        val only = Profiles.profiles.value.singleOrNull()?.takeIf { it.hasPasscode }
-        mutableStateOf<WhoPage>(only?.let { WhoPage.Unlock(it.id) } ?: WhoPage.Pick)
-    }
+    var page by remember { mutableStateOf<WhoPage>(WhoPage.Pick) }
     var opening by remember { mutableStateOf<String?>(null) }
     var creating by remember { mutableStateOf(false) }
     var cropping by remember { mutableStateOf(false) }
@@ -186,17 +179,11 @@ fun WhosListening(onDone: () -> Unit) {
         }
     }
 
-    fun pick(profile: MochyProfile) {
-        if (profile.hasPasscode) page = WhoPage.Unlock(profile.id) else open(profile)
-    }
+    fun pick(profile: MochyProfile) = open(profile)
 
     // someone has to be picked, so back from the circles leaves the app instead of skipping them
     BackHandler(enabled = opening == null && !creating) {
-        when (val current = page) {
-            is WhoPage.Forgot -> page = WhoPage.Unlock(current.id)
-            WhoPage.Pick -> (context as? Activity)?.finish()
-            else -> page = WhoPage.Pick
-        }
+        if (page == WhoPage.Pick) (context as? Activity)?.finish() else page = WhoPage.Pick
     }
 
     Box(Modifier.fillMaxSize()) {
@@ -245,8 +232,6 @@ fun WhosListening(onDone: () -> Unit) {
                     .widthIn(max = if (wide) Onb.MaxContentWidth else Dp.Unspecified)
                     .fillMaxSize(),
             ) { current ->
-                val profile = (current as? WhoPage.Unlock)?.id?.let(Profiles::byId)
-                    ?: (current as? WhoPage.Forgot)?.id?.let(Profiles::byId)
                 when {
                     current == WhoPage.Pick -> PickPage(
                         profiles = profiles,
@@ -258,29 +243,6 @@ fun WhosListening(onDone: () -> Unit) {
                         onPick = ::pick,
                         onCreate = { page = WhoPage.Create },
                     )
-                    current is WhoPage.Unlock && profile != null -> Column(
-                        Modifier
-                            .fillMaxSize()
-                            .imePadding()
-                            .verticalScroll(rememberScrollState())
-                            .windowInsetsPadding(WindowInsets.navigationBars.exclude(WindowInsets.ime))
-                            .padding(horizontal = side)
-                            .padding(top = top, bottom = 22.dp),
-                    ) {
-                        PasscodeEntry(
-                            profile = profile,
-                            onUnlocked = { open(profile) },
-                            onForgot = { page = WhoPage.Forgot(profile.id) },
-                        )
-                    }
-                    current is WhoPage.Forgot && profile != null -> ForgotPasscodePage(
-                        profile = profile,
-                        top = top,
-                        horizontalPadding = side,
-                        applyImePadding = true,
-                        onAnswered = { open(profile) },
-                        modifier = Modifier.fillMaxSize(),
-                    )
                     current == WhoPage.Create -> CreateProfilePage(
                         top = top,
                         horizontalPadding = side,
@@ -289,7 +251,7 @@ fun WhosListening(onDone: () -> Unit) {
                         onCropActive = { cropping = it },
                         onCreate = { made ->
                             creating = true
-                            scope.launch { ProfileActions.createAndOpen(context, made.name, made.photo, made.passcode, player) }
+                            scope.launch { ProfileActions.createAndOpen(context, made.name, made.photo, player) }
                         },
                     )
                     else -> Unit
@@ -475,26 +437,6 @@ private fun PickCircle(
         Box(contentAlignment = Alignment.Center) {
             ProfileCircle(profile, size)
             if (busy) CircularProgressIndicator(color = Color.White, strokeWidth = 3.dp, modifier = Modifier.size(size * 0.36f))
-            if (profile.hasPasscode) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .size(30.dp)
-                        .clip(CircleShape)
-                        .background(Onb.Page)
-                        .padding(4.dp)
-                        .clip(CircleShape)
-                        .background(ProfileLook.Pill),
-                ) {
-                    Icon(
-                        painterResource(R.drawable.lock),
-                        contentDescription = stringResource(R.string.profiles_locked_cd),
-                        tint = Color.White,
-                        modifier = Modifier.size(13.dp),
-                    )
-                }
-            }
         }
         Spacer(Modifier.height(10.dp))
         Text(

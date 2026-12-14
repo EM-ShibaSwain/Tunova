@@ -219,22 +219,7 @@ fun ProfileQuickPopupHost(controller: ProfileQuickPopupController) {
 
     fun requestSwitch(profile: MochyProfile) {
         if (switchingId != null) return
-        if (profile.hasPasscode) {
-            controller.dismiss()
-            var unlockHandle: PopupSheetHandle? = null
-            unlockHandle = popupSheets.showWithHandle(fullBleed = true, surface = Onb.Page) {
-                UnlockSheetContent(
-                    profileId = profile.id,
-                    onUnlocked = { unlocked ->
-                        unlockHandle?.dismiss()
-                        performSwitch(unlocked)
-                    },
-                    onCancel = { unlockHandle?.dismiss() },
-                )
-            }
-        } else {
-            performSwitch(profile)
-        }
+        performSwitch(profile)
     }
 
     var hostOrigin by remember { mutableStateOf(Offset.Zero) }
@@ -667,13 +652,6 @@ private fun PopupSwitchProfileRow(
                 color = Color.White,
                 strokeWidth = 2.dp,
                 modifier = Modifier.size(15.dp),
-            )
-        } else if (profile.hasPasscode) {
-            Icon(
-                painter = painterResource(R.drawable.lock),
-                contentDescription = stringResource(R.string.profiles_locked_cd),
-                tint = Color.White.copy(alpha = 0.45f),
-                modifier = Modifier.size(14.dp),
             )
         }
     }

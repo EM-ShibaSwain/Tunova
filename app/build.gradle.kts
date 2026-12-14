@@ -35,8 +35,8 @@ extensions.configure<ApplicationExtension> {
         applicationId = "com.tunova.music"
         minSdk = 24
         targetSdk = 37
-        versionCode = 82
-        versionName = "10.2.2 build#1322"
+        versionCode = 83
+        versionName = "2.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true

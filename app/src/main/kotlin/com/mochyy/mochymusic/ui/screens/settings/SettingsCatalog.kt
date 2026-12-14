@@ -254,8 +254,7 @@ internal val SettingsIndex = listOf(
     SettingsEntry("Remove all downloads", "Storage", "storage_settings", "delete clear downloads offline space"),
 
     // Security & privacy
-    SettingsEntry("Security & privacy", "Security & privacy", SecuritySettingsRoute, "security privacy lock passcode pin screenshot recording http localhost termux", R.string.security_settings),
-    SettingsEntry("Passcode lock", "Security & privacy", SecuritySettingsRoute, "lock pin passcode password profile start open", R.string.security_passcode_lock),
+    SettingsEntry("Security & privacy", "Security & privacy", SecuritySettingsRoute, "security privacy screenshot recording http localhost termux", R.string.security_settings),
     SettingsEntry("Hide from screenshots", "Security & privacy", SecuritySettingsRoute, "screenshot screen recording record black secure recents preview drm", R.string.disable_screenshot),
     SettingsEntry("Block audio recording", "Security & privacy", SecuritySettingsRoute, "audio record capture screen recorder rip drm internal sound", R.string.security_block_audio),
     SettingsEntry("Allow HTTP", "Security & privacy", SecuritySettingsRoute, "http plain cleartext termux localhost 127.0.0.1 local server port home network lan nas tailscale self hosted module", R.string.security_allow_http),
