@@ -3,26 +3,21 @@
     <!-- About Sheet -->
     <string name="about_app">About app</string>
     <string name="about_mochy_music_version">Tunova | %1$s</string>
-    <string name="about_app_description">Tunova is a music app but\nkinda cool.\nForked from Mochy Music by realidkroo (github.com/realidkroo/mochy-music).</string>
+    <string name="about_app_description">Tunova is a music app but\nkinda cool.</string>
     <string name="about_actions">Actions</string>
-    <string name="about_support_me">Support me please :3 \u2192</string>
-    <string name="about_github">GitHub \u2192</string>
-    <string name="about_linkedin">LinkedIn \u2192</string>
+    <string name="about_support_me">Support me please :3 →</string>
+    <string name="about_github">GitHub →</string>
+    <string name="about_linkedin">LinkedIn →</string>
     <string name="about_developer">About developer</string>
     <string name="about_developer_role">Tunova developer</string>
-    <string name="about_meet_lead_dev">Meet Mochy\'s lead devs</string>
-    <string name="about_we_wont_exist">We wont exist without these guys</string>
-    <string name="about_and_more">And more \u2192</string>
+    <string name="about_and_more">And more →</string>
     <string name="about_license">License</string>
     <string name="about_more_license">More about license</string>
     <string name="about_license_offline_title">GNU General Public License v3.0</string>
     <string name="about_license_offline_subtitle">Read the full GPL-3.0 license offline</string>
     <string name="about_license_loading">Loading license text…</string>
-    <string name="about_license_open_online">View on GitHub \u2192</string>
+    <string name="about_license_open_online">View on GitHub →</string>
     <string name="about_license_failed">Couldn\'t read the bundled license file.</string>
-    <string name="about_cool_contributors">Cool contributors</string>
-    <string name="about_credits">Credits</string>
-    <string name="about_credits_open">Credits &amp; open source →</string>
 
     <!-- Update Sheet -->
     <string name="update_actions">Actions</string>

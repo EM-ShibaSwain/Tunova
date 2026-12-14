@@ -897,7 +897,7 @@ fun ProfileScreen(navController: NavController) {
                             onCardClick = { zoomOutState.showUpdateSheet(updateState, onOpenDevSpace = openDevSpace) },
                         )
                         Spacer(Modifier.height(12.dp))
-                        DeveloperCard(onClick = { zoomOutState.showAboutSheet(onOpenDevSpace = openDevSpace) })
+                        DeveloperCard(onClick = { zoomOutState.showAboutSheet() })
                         Spacer(Modifier.height(180.dp))
                     }
                     },

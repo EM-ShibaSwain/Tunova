@@ -308,7 +308,7 @@ private fun ColumnScope.UpdateSheetContent(
                 ActionRow(
                     icon = R.drawable.info,
                     label = stringResource(R.string.about_app),
-                    onClick = { popup.showAboutSheet(onOpenDevSpace = onOpenDevSpace) },
+                    onClick = { popup.showAboutSheet() },
                 )
             }
             Spacer(Modifier.height(6.dp))
