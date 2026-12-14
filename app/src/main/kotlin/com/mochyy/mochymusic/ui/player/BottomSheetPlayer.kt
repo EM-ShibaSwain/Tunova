@@ -725,7 +725,13 @@ private fun PlayerSheet(
         val deckLift = minOf(
             playerDeckLift(),
             ((screenHeight * 0.19f - 37.dp - PlayerDeckHeight + TransportGapAboveRow + controlsDrawShift) / 2f - DeckMinGapBelowButtons).coerceAtLeast(0.dp),
+            // the turntable's own controls sit a fixed distance above the deck
+            if (isTurntable) (TurntableControlsLift - DeckMinGapBelowButtons).coerceAtLeast(0.dp) else androidx.compose.ui.unit.Dp.Infinity,
         )
+        // where the deck is raised, the title and seek bar come down by the same amount and the cover with them, so the play buttons stay put with an even, smaller gap above and below
+        val deckRaised = showPlayerBottomCard && !showVolumeBar
+        val restingShift = if (deckRaised && !isTurntable) deckLift else 0.dp
+        androidx.compose.runtime.SideEffect { layoutTweaks.restingShift = with(density) { restingShift.toPx() } }
         val studioStatusTop = WindowInsets.stableStatusBars.asPaddingValues().calculateTopPadding()
         androidx.compose.runtime.SideEffect {
             studioParts.width = with(density) { screenWidth.toPx() }
@@ -994,7 +1000,7 @@ private fun PlayerSheet(
                     // another style draws the open player itself: none of the flagship runs behind it
                     alternateStyle = !playerStyle.flagshipFamily || landscapeFlagship,
                     miniVideo = playerStyle == PlayerStyle.VIDEO,
-                    coverOffsetProvider = layoutTweaks::controlsOffset,
+                    coverOffsetProvider = { layoutTweaks.controlsOffset() + layoutTweaks.restingShift },
                     onLongPressCover = holdToStudio,
                     studioArtModifier = if (playerStyle.flagshipFamily) {
                         Modifier
@@ -1423,8 +1429,8 @@ private fun PlayerSheet(
             // how far the editor's hold may move the controls, and pull the card taller
             androidx.compose.runtime.SideEffect {
                 layoutTweaks.setLimits(
-                    // the raised deck takes some of the room under the buttons, so the editor can't push the controls into it
-                    roomAboveBar = (gapAboveButtons + gapBelowButtons - if (showPlayerBottomCard) deckLift else 0.dp) / 2f,
+                    // the raised deck and the lowered seek bar both take room around the buttons, so the editor can't push the controls into either
+                    roomAboveBar = (gapAboveButtons - restingShift + gapBelowButtons - if (deckRaised) deckLift else 0.dp) / 2f,
                     screenHeightPx = with(density) { screenHeight.toPx() },
                     density = density,
                     controlsMovable = !isTurntable,
@@ -1455,13 +1461,13 @@ private fun PlayerSheet(
                         val bounds = coords.boundsInRoot()
                         rects.controls = androidx.compose.ui.geometry.Rect(
                             left = bounds.left,
-                            top = bounds.top - with(density) { controlsDrawShift.toPx() },
+                            top = bounds.top - with(density) { (controlsDrawShift - restingShift).toPx() },
                             right = bounds.right,
                             bottom = bounds.bottom,
                         )
                     }
             ) {
-                Column(modifier = Modifier.offset(y = -controlsDrawShift)) {
+                Column(modifier = Modifier.offset(y = -controlsDrawShift + restingShift)) {
                     Spacer(modifier = Modifier.height(20.dp))
 
                     Box(

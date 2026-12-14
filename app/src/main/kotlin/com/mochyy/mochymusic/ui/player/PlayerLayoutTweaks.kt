@@ -48,6 +48,10 @@ class PlayerLayoutTweaks internal constructor() {
         private set
 
     // The limits, from the player's own layout (see setLimits).
+    /** how far the title, seek bar and cover rest below their usual place, px: they move down with the card deck raised over the swipe-home bar so the gap to the buttons stays even; read while laying out */
+    var restingShift by mutableFloatStateOf(0f)
+        internal set
+
     private var slack by mutableFloatStateOf(0f)
     private var highest by mutableFloatStateOf(0f)
     private var lowest by mutableFloatStateOf(0f)

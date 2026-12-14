@@ -324,7 +324,7 @@ private fun CoverEditor(
     val maxW = with(density) { w.toDp() }
     val maxH = with(density) { h.toDp() }
     // the other covers sit where the live one does moved with the controls under it, nothing is held while this editor is open so it's read once
-    val coverOffset = with(density) { (parts.tweaks?.controlsOffset() ?: 0f).toDp() }
+    val coverOffset = with(density) { ((parts.tweaks?.controlsOffset() ?: 0f) + (parts.tweaks?.restingShift ?: 0f)).toDp() }
     val inBackdrop by remember(studio) { derivedStateOf { studio.backdrop.value > 0.5f } }
 
     Box(

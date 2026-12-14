@@ -1009,13 +1009,13 @@ internal fun lyricsReadRtl(lines: List<LyricsEntry>): Boolean {
 @Composable
 internal fun LyricsLoadingDots(
     modifier: Modifier = Modifier,
-    /** Start-aligned with a little air between the dots for the bottom card; centred on the page. */
-    alignStart: Boolean = false,
+    /** Centred with a little air between the dots for the bottom card; centred on the page too. */
+    cardSpacing: Boolean = false,
 ) {
     val transition = rememberInfiniteTransition(label = "lyricsLoading")
     Row(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = if (alignStart) Arrangement.spacedBy(5.dp) else Arrangement.Center,
+        horizontalArrangement = if (cardSpacing) Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally) else Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         repeat(3) { index ->

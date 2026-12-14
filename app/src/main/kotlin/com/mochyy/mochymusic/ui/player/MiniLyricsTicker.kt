@@ -96,9 +96,6 @@ private const val SlideFollowSec = 0.32f
 /** Interlude dots at card size. */
 private const val DotsScale = 0.5f
 
-/** The dots row is 56dp tall with its dots inset by the lyric margin; this undoes that inset. */
-private val DotsRowInset = LyricsHeaderArtX
-
 private val LineChangeSpring = spring(
     dampingRatio = 0.86f,
     stiffness = Spring.StiffnessLow,
@@ -114,8 +111,8 @@ private const val UnsungAlpha = 0.45f
 /** A line leaving the top of a tall card shrinks back a little as it goes. */
 private const val LeavingScale = 0.92f
 
-/** Lines grow and shrink from their left end, the end they're read from. */
-private val LineStart = TransformOrigin(0f, 0.5f)
+/** Lines grow and shrink from their middle, since the card centres them. */
+private val LineStart = TransformOrigin(0.5f, 0.5f)
 
 /** A tall card's other changes (a seek, a break) roll this share of a row instead of a whole one. */
 private const val TallRollShare = 0.35f
@@ -244,14 +241,14 @@ internal fun MiniLyricsTicker(
                         .using(SizeTransform(clip = false))
                 }
             },
-            contentAlignment = Alignment.CenterStart,
+            contentAlignment = Alignment.Center,
             label = "miniLyricsLine",
             modifier = Modifier
                 .fillMaxWidth()
                 .height(PlayerCardHeight),
         ) { current ->
             Box(
-                contentAlignment = Alignment.CenterStart,
+                contentAlignment = Alignment.Center,
                 modifier = Modifier.fillMaxSize(),
             ) {
                 when (current.kind) {
@@ -286,17 +283,17 @@ internal fun MiniLyricsTicker(
                             positionProvider = positionProvider,
                             bloom = waveEnabled,
                             highBloom = highBloom,
-                            alignment = LyricsAlignment.START,
+                            // centred in the card, shrunk from their middle so they stay centred
+                            alignment = LyricsAlignment.CENTER,
                             modifier = Modifier.graphicsLayer {
                                 scaleX = DotsScale
                                 scaleY = DotsScale
-                                transformOrigin = TransformOrigin(0f, 0.5f)
-                                translationX = -DotsRowInset.toPx() * DotsScale
+                                transformOrigin = TransformOrigin(0.5f, 0.5f)
                             },
                         )
                     }
 
-                    TickerSlot.LOADING -> LyricsLoadingDots(alignStart = true)
+                    TickerSlot.LOADING -> LyricsLoadingDots(cardSpacing = true)
 
                     else -> Text(
                         text = stringResource(R.string.video_mode_no_lyrics),
@@ -490,7 +487,9 @@ private fun TickerLine(
                     settled = true
                 }
                 if (value != scroll.floatValue) scroll.floatValue = value
-                morph.cardLyricScroll = value
+                // a centred line starts that much further right, which the line flying into the lyrics page starts from
+                val centred = ((viewport.floatValue - probe.textWidth) / 2f).coerceAtLeast(0f)
+                morph.cardLyricScroll = value - centred
             }
             // rest when a short line doesn't overflow or playback is paused and settled instead of waking at 120 hz
             if (settled && (!hasOverflow || playingState?.value == false)) {
@@ -531,7 +530,12 @@ private fun TickerLine(
     ) {
         Box(
             modifier = Modifier
-                .wrapContentWidth(align = Alignment.Start, unbounded = true)
+                // a line that fits sits in the middle of the card; a longer one starts at the left edge and slides as it's sung
+                .layout { measurable, constraints ->
+                    val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = Constraints.Infinity))
+                    val width = constraints.maxWidth
+                    layout(width, placeable.height) { placeable.place(((width - placeable.width) / 2).coerceAtLeast(0), 0) }
+                }
                 .graphicsLayer { translationX = -scroll.floatValue },
         ) {
             if (karaoke) {

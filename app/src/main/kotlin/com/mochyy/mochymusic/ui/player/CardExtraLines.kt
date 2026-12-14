@@ -40,7 +40,8 @@ internal fun CardExtraLines(
             var y = 0
             placeables.forEach { placeable ->
                 val bottom = (y + placeable.height).toFloat()
-                placeable.placeWithLayer(0, y) {
+                // centred, like the card's own line
+                placeable.placeWithLayer(((constraints.maxWidth - placeable.width) / 2).coerceAtLeast(0), y) {
                     alpha = ((growthProvider() - startProvider() - bottom) / fadePx + 1f).coerceIn(0f, 1f)
                 }
                 y += placeable.height
